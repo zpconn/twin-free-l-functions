@@ -61,9 +61,9 @@ where $`H_\chi`$ extends to a holomorphic function throughout $\Re s > 0$. In pa
 
 ## 3. Lean 4 Formalization Plan (100% Zero-Axiom Target)
 
-* **Toolchain:** `leanprover/lean4:v4.35.0`, Mathlib commit `56a005855ea17e0b0958f73ec801ae140b0a1679` (`autoImplicit = false`).
-* **Axiom audit requirement:** Every main theorem must pass `#print axioms` with strictly `[propext, Classical.choice, Quot.sound]` and zero `sorry` / `native_decide`.
-* **Module architecture (`lean/TwinFreeLFunctions/`):**
+* **Toolchain:** `leanprover/lean4:v4.35.0`, Mathlib commit `56a005855ea17e0b0958f73ec801ae140b0a1679` (`autoImplicit = false`, `relaxedAutoImplicit = false`).
+* **Axiom audit requirement:** Every main theorem must pass `#print axioms` with strictly `[propext, Classical.choice, Quot.sound]` and zero `sorry` / `native_decide`, certified via `Challenge/Basic.lean`, `Solution/Basic.lean`, and `Comparator/comparator.json`.
+* **Module architecture (`TwinFreeLFunctions/`):**
   1. `TwinEdges.lean` — Disjointness of twin prime pairs above $7$ ($`p \equiv 5 \bmod 6`$), weight definition $`w(\epsilon) \in \{0, 1, 2\}`$, exact twin erasure $w(p)w(p+2) = 0$.
   2. `PrefixBalancing.lean` — Reusable Mathlib-style proof of Lemma 2 (online linear-dependence freezing in $\mathbb{R}^{d'}$, prefix bound $2 d' R$).
   3. `McDiarmid.lean` — Reusable proof of McDiarmid's bounded-differences inequality for product Rademacher spaces (clean martingale/Azuma–Hoeffding proof via `MeasureTheory`).

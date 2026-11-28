@@ -1,13 +1,16 @@
 import TwinFreeLFunctions
+import Solution.Basic
 
 /-!
 # Reproducible Axiom Audit
 
-Run `lake env lean VerifyAxioms.lean` from the `lean/` directory to verify that every
-major theorem in `TwinFreeLFunctions` depends strictly on Lean's three standard axioms
-`[propext, Classical.choice, Quot.sound]`.
+Run `lake env lean VerifyAxioms.lean` from the repository root to verify that every
+major theorem in `TwinFreeLFunctions` and `Solution.Basic` depends strictly on Lean's three
+standard foundational axioms `[propext, Classical.choice, Quot.sound]`.
 -/
 
+#print axioms TwinFreeLFunctions.Challenge.exists_twin_free_weighting
+#print axioms TwinFreeLFunctions.Challenge.fermat_gcd_reflection_laws
 #print axioms TwinFreeLFunctions.exists_twin_free_weighting
 #print axioms TwinFreeLFunctions.exists_twin_free_weighting_unweighted
 #print axioms TwinFreeLFunctions.exists_twin_free_weighting_core

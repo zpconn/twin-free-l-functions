@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this paper or its Lean 4 formalization, please cite this work."
+title: "Erasing twin primes while preserving all Dirichlet L-function zeros and non-gap-2 affine constellations"
+type: software
+authors:
+  - family-names: "Conn"
+    given-names: "Zach"
+    email: "zpconn@gmail.com"
+abstract: >-
+  Lean 4 formalization and accompanying manuscript proving the existence of a
+  deterministic integer-valued prime weighting w : N -> {0, 1, 2}, supported
+  strictly on the genuine primes with w(n) w(n + 2) = 0 for all n, that
+  simultaneously preserves all zeros, poles, and multiplicities of every
+  Dirichlet L-function in Re(s) > 0, matches any prescribed countable family of
+  bounded linear prime tests up to O((N + 1)^epsilon), and preserves every
+  non-gap-2 affine prime constellation up to O(X^d exp(-(1/4) sqrt(log X))),
+  together with boundary theorems on non-triviality of H_chi and Fermat
+  exponential gcd decoupling.
+keywords:
+  - "twin primes"
+  - "Dirichlet L-functions"
+  - "Euler products"
+  - "Grosswald-Schnitzer modifications"
+  - "prime constellations"
+  - "online prefix balancing"
+  - "McDiarmid inequality"
+  - "Lean 4"
+  - "formalized mathematics"
+repository-code: "https://github.com/zpconn/twin-free-l-functions"
+url: "https://github.com/zpconn/twin-free-l-functions"
+license: "Apache-2.0"
+version: "1.0.0"
+date-released: "2026-11-28"

@@ -1,5 +1,5 @@
 # Lean 4 / Lake
-lean/.lake/
+.lake/
 *.olean
 *.ilean
 *.c
@@ -15,6 +15,7 @@ paper/*.blg
 paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
+paper/arxiv-submission.tar.gz
 
 # Python / OS
 __pycache__/

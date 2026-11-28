@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "TwinFreeLFunctions"
+  description: >-
+    A self-contained Lean 4 formalization of the construction of a deterministic
+    prime weighting w : N -> {0, 1, 2}, supported strictly on the genuine prime
+    numbers with no twin primes in its support (w(n) w(n + 2) = 0 for all n),
+    that simultaneously: (1) preserves all zeros and poles, with exact
+    multiplicities, of every Dirichlet L-function L(s, chi) in Re(s) > 0 via a
+    holomorphic factor exp(H_chi(s)); (2) matches any prescribed countable
+    bounded family of linear prime tests up to O((N + 1)^epsilon); and (3)
+    preserves every non-gap-2 affine prime constellation (and every full-interval
+    prime gap h != 2) unconditionally up to O(X^d exp(-(1/4) sqrt(log X))) and
+    O_A(X^d / (log X)^A). Also formalizes two boundary propositions establishing
+    5^sigma H_chi(sigma) -> -chi(5) (hence L_w != L when 5 does not divide q)
+    and exact base-2 reflected Fermat exponential gcd decoupling on twin pairs.
+  authors: ["Zach Conn"]
+  responsible_maintainers: ["Zach Conn"]
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Erasing twin primes while preserving all Dirichlet L-function zeros and non-gap-2 affine constellations"
+    authors: ["Zach Conn"]
+    id: "https://github.com/zpconn/twin-free-l-functions/blob/main/paper/main.tex"
+    type: "original-proof"
+    location: "Theorem 1.1, Corollary 1.2, Sections 2–5 (Propositions 5.1 and 5.2)"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+    note: >-
+      Original manuscript accompanying this repository (paper/main.tex). Zach
+      Conn directed the research program and selected the result for standalone
+      formalization; AI research and coding systems developed the proof strategy,
+      Lean 4 formalization, and manuscript text under the investigator's
+      direction.
+  - title: "A class of modified zeta and L-functions"
+    authors: ["E. Grosswald", "F. J. Schnitzer"]
+    id: "https://doi.org/10.2140/pjm.1978.74.357"
+    type: "article"
+    location: "Pacific J. Math. 74 (1978), no. 2, 357–362"
+    relationship: "background"
+    note: >-
+      Classical motivating construction of modified Euler products preserving
+      zeros of zeta(s) and L(s, chi) in Re(s) > 0 via perturbed real sequences.
+  - title: "On the method of bounded differences"
+    authors: ["C. McDiarmid"]
+    id: "https://doi.org/10.1017/CBO9781107359949.008"
+    type: "article"
+    location: "Surveys in Combinatorics, 1989, LMS Lecture Note Ser. 141, pp. 148–188"
+    relationship: "background"
+    note: >-
+      Bounded-differences concentration inequality; proved from scratch in
+      TwinFreeLFunctions/McDiarmid.lean for finite Boolean cubes and lifted to
+      the infinite fair Rademacher product measure.
+  - title: "Balanced partitions of vector sequences"
+    authors: ["I. Barany", "B. Doerr"]
+    id: "https://doi.org/10.1016/j.laa.2005.10.039"
+    type: "article"
+    location: "Linear Algebra Appl. 414 (2006), no. 2–3, 464–469"
+    relationship: "background"
+    note: >-
+      Inspiration for the online vector prefix balancing lemma proved from
+      scratch in TwinFreeLFunctions/PrefixBalancing.lean.
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: "Pinned at revision 56a005855ea17e0b0958f73ec801ae140b0a1679 in lake-manifest.json."
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11N05", "11M06", "11M26", "11K99", "68V20"]
+
+status:
+  scope: >-
+    Complete unconditional formalization of Theorem 1.1, Corollary 1.2, and
+    Propositions 5.1 and 5.2 (together with every supporting lemma in Sections
+    2–5). All modules in TwinFreeLFunctions, Solution.Basic, and VerifyAxioms
+    compile with zero sorries and only Lean's three standard axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: "TwinFreeLFunctions.Challenge.exists_twin_free_weighting"
+      file: "Solution/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "Comparator/comparator.json"
+    - declaration: "TwinFreeLFunctions.Challenge.fermat_gcd_reflection_laws"
+      file: "Solution/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "Comparator/comparator.json"
+
+automation:
+  methods:
+    - method: "manual"
+      tool_setup: >-
+        Zach Conn directed the research program, selected the standalone theorem
+        for formalization, and maintains the repository and manuscript.
+    - method: "agent"
+      framework: "Antigravity"
+      tool_setup: >-
+        AI research agents developed the mathematical proof strategy under the
+        investigator's direction; the Antigravity coding agent wrote all Lean 4
+        modules, Challenge/Solution comparator files, LaTeX manuscript, and
+        repository documentation and verified them against the Lean 4 kernel.
+  notes: >-
+    Every mathematical theorem in Sections 1–5 of paper/main.tex is formally
+    verified in Lean 4 with zero sorries and strictly standard axioms.
+
+fidelity:
+  divergences: >-
+    The canonical comparator specification Challenge/Basic.lean states Theorem
+    1.1, Corollary 1.2, Proposition 5.1, and Proposition 5.2 directly over
+    Mathlib primitives with zero project-local definitions. In the affine
+    constellation sums, integer form evaluations L_i(n) are converted to Nat via
+    Int.toNat; since c > 0 and c X <= L_i(n) on the affine box D_X, every
+    evaluation is strictly positive for X >= 1, matching the manuscript
+    definition verbatim.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    Full Lean 4 kernel build (TwinFreeLFunctions, Challenge, Solution),
+    VerifyAxioms.lean axiom audit across all 25 headline declarations, and
+    cross-check of Challenge/Basic.lean against paper/main.tex completed.
+    Independent human mathematician peer review has not yet been performed.
+
+alignment:
+  statements:
+    - source: "Theorem 1.1 (Main Theorem)"
+      lean: "TwinFreeLFunctions.Challenge.exists_twin_free_weighting"
+      module: "Solution.Basic"
+      status: "Proved (bundled together with Corollary 1.2 and Propositions 5.1, 5.2(c) on the same witness w and H)."
+    - source: "Corollary 1.2 (Full-interval prime gaps h != 2)"
+      lean: "TwinFreeLFunctions.prime_gap_preservation_full"
+      module: "TwinFreeLFunctions.Main"
+      status: "Proved and exported in TwinFreeLFunctions.Challenge.exists_twin_free_weighting."
+    - source: "Proposition 5.1 (Leading asymptotic and non-triviality of H_chi)"
+      lean: "TwinFreeLFunctions.twinFreeModel_logRatio_nontrivial"
+      module: "TwinFreeLFunctions.Boundaries"
+      status: "Proved and exported in TwinFreeLFunctions.Challenge.exists_twin_free_weighting."
+    - source: "Proposition 5.2 (Reflected base-2 exponential gcds and Fermat decoupling)"
+      lean: "TwinFreeLFunctions.Challenge.fermat_gcd_reflection_laws"
+      module: "Solution.Basic"
+      status: "Proved (parts (a)–(b) standalone; part (c) bundled with the Main Theorem witness)."

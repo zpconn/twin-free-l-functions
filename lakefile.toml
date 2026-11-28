@@ -4,6 +4,7 @@ defaultTargets = ["TwinFreeLFunctions"]
 [leanOptions]
 pp.unicode.fun = true
 autoImplicit = false
+relaxedAutoImplicit = false
 
 [[require]]
 name = "mathlib"
@@ -12,3 +13,11 @@ rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
 
 [[lean_lib]]
 name = "TwinFreeLFunctions"
+
+# The comparator pair. Deliberately omitted from `defaultTargets`: `Challenge.Basic`
+# carries intentional `sorry` placeholders for external verification via `comparator`.
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

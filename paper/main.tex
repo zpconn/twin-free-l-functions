@@ -1,20 +1,20 @@
-% Erasing Twin Primes While Preserving All Dirichlet L-Function Zeros
-% and Non-Gap-2 Affine Constellations.
-%
-% DRAFT.  This manuscript and its Lean 4 formalization were prepared with
-% extensive use of generative AI; see Section 7 ("AI usage disclosure")
-% and AI_DISCLOSURE.md in the repository root.  It has NOT yet been
-% verified by a human expert.
-\documentclass[11pt]{amsart}
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage[textheight=8.85in,textwidth=6.75in]{geometry}
 \usepackage{microtype}
-\usepackage[margin=1.1in]{geometry}
-\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Erasing twin primes while preserving all Dirichlet L-function zeros and non-gap-2 affine constellations},
+  pdfauthor={Zach Conn},
+  pdfsubject={Twin-free prime weightings, Dirichlet L-functions, and non-gap-2 prime constellations},
+  pdfkeywords={twin primes, Dirichlet L-functions, Euler products, Grosswald-Schnitzer modifications, online prefix balancing, McDiarmid inequality, prime constellations, Lean 4}
+}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
@@ -48,14 +48,9 @@
 {Erasing twin primes while preserving all Dirichlet $L$-function zeros\\
 and non-gap-2 affine constellations}
 
-\author[Zach Conn]{Investigator: Zach Conn}
-\thanks{Zach Conn is the investigator responsible for this work.  The
-mathematical proof, manuscript text, and Lean~4 formalization were developed
-with extensive assistance from generative AI systems; see Section~\ref{sec:ai}
-and \texttt{AI\_DISCLOSURE.md}.  This draft has not yet been reviewed by a
-human referee.}
-
-\date{Draft of 28 November 2026}
+\author{Zach Conn}
+\email{zpconn@gmail.com}
+\date{November 28, 2026}
 
 \subjclass[2020]{Primary 11N05; Secondary 11M06, 11M26, 11K99, 68V20}
 \keywords{Twin primes, Dirichlet $L$-functions, Euler products, Grosswald--Schnitzer
@@ -66,49 +61,37 @@ formal verification, Lean~4}
 
 \begin{abstract}
 We construct a deterministic integer-valued weighting $w\colon \N \to \{0,1,2\}$,
-supported strictly on the genuine prime numbers $\PP$, whose support contains no pair
-at distance two ($w(n)\,w(n+2)=0$ for all $n\in\N$), and which simultaneously satisfies
-three rigidity properties:
-\begin{enumerate}
-\item[(i)] For every modulus $q \ge 1$ and every Dirichlet character $\chi\pmod q$
-(including the trivial character modulo~$1$, corresponding to the Riemann zeta function
-$\zeta(s)$), the modified Euler product
-\[
-  L_w(s,\chi) := \prod_{p\in\PP} \bigl(1 - \chi(p)p^{-s}\bigr)^{-w(p)}
-  \qquad (\Ree s > 1)
-\]
-admits a factorization $L_w(s,\chi) = L(s,\chi)\exp(H_\chi(s))$ in $\Ree s > 1$, where
-$H_\chi$ extends to a holomorphic function throughout the half-plane $\Ree s > 0$.
-In particular, $L_w(s,\chi)$ continues meromorphically to $\Ree s > 0$ with the exact
-same zeros and poles, with identical multiplicities, as $L(s,\chi)$.
-\item[(ii)] Given any prescribed countable family $(b_j)_{j\ge 0}$ of bounded complex
-functions on $\N$, one has
-\[
-  \sum_{\substack{p\le N\\ p\in\PP}} \bigl(w(p)-1\bigr)\,b_j(p)
-  = O_{j,\eps}\bigl((N+1)^\eps\bigr)
-  \qquad (\forall\, j\ge 0,\; \forall\,\eps > 0).
-\]
-\item[(iii)] Unconditionally---without assuming the Hardy--Littlewood conjectures or
-even the Prime Number Theorem---for every dimension $d\ge 1$, every $k\ge 0$, every
-system $L_1,\dots,L_k\colon \Z^d\to\Z$ of nonconstant integer affine forms with no two
-identically equal or differing identically by $\pm 2$, every rational box scale
-$0<c<C$, and every bounded complex tuple weight $g$ in any prescribed countable family
-(including $g\equiv 1$), the weighted constellation count on
-$\cD_X = \{\mathbf n\in\{1,\dots,X\}^d : cX\le L_i(\mathbf n)\le CX\ \forall i\}$
-matches the genuine prime constellation count up to
+supported strictly on the genuine prime numbers $\PP$, whose support contains no twin
+primes ($w(n)\,w(n+2)=0$ for all $n\in\N$), and which simultaneously satisfies three
+rigidity properties.  First, for every modulus $q \ge 1$ and every Dirichlet character
+$\chi\pmod q$ (including the trivial character modulo~$1$, corresponding to $\zeta(s)$),
+the modified Euler product
+$L_w(s,\chi) := \prod_{p\in\PP} (1 - \chi(p)p^{-s})^{-w(p)}$ ($\Ree s > 1$) factors as
+$L_w(s,\chi) = L(s,\chi)\exp(H_\chi(s))$ where $H_\chi$ extends to a holomorphic
+function on the entire half-plane $\Ree s > 0$; in particular, $L_w(s,\chi)$ continues
+meromorphically to $\Ree s > 0$ with the exact same zeros and poles, with identical
+multiplicities, as $L(s,\chi)$.  Second, for any prescribed countable bounded family
+$(b_j)_{j\ge 0}$ of complex functions on $\N$, one has
+$\sum_{p\le N,\,p\in\PP} (w(p)-1)b_j(p) = O_{j,\eps}((N+1)^\eps)$ for every $j\ge 0$
+and every $\eps > 0$.  Third, unconditionally---without assuming the Hardy--Littlewood
+conjectures, the Generalized Riemann Hypothesis, or even the Prime Number Theorem---for
+every dimension $d\ge 1$, every $k\ge 0$, every gap-2-free system
+$L_1,\dots,L_k\colon \Z^d\to\Z$ of nonconstant integer affine linear forms, every
+rational box $0<c<C$, and every bounded complex tuple weight $g$ in any prescribed
+countable family (including $g\equiv 1$), the weighted constellation count matches the
+genuine prime constellation count up to
 $O\bigl(X^d\exp(-\tfrac{1}{4}\sqrt{\log X})\bigr)$, and hence up to
-$O_A(X^d/(\log X)^A)$ for every $A>0$.
-\end{enumerate}
-As an immediate corollary via dyadic stitching, for every fixed integer gap $h\ge 1$
-with $h\neq 2$ and every $A>0$, the full-interval weighted prime-pair count
-$\sum_{1\le n\le X} w(n)w(n+h)$ agrees with the genuine prime-pair count
-$\#\{1\le n\le X : n,\,n+h\in\PP\}$ up to $O_{h,A}(X/(\log X)^A)$.
-
-The entire proof is elementary and self-contained, combining congruence disjointness of
-twin-prime edges modulo~$6$, online vector prefix balancing (of B\'ar\'any--Doerr type),
-McDiarmid's bounded-differences inequality over an infinite Rademacher product space,
-and Abel summation.  All results in this paper have been completely formalized and
-machine-checked in Lean~4 with Mathlib (zero \texttt{sorry}, zero custom axioms).
+$O_A(X^d/(\log X)^A)$ for every $A>0$.  Via dyadic stitching, the full-interval
+weighted prime-pair count $\sum_{1\le n\le X} w(n)w(n+h)$ matches
+$\#\{1\le n\le X : n,\,n+h\in\PP\}$ up to $O_{h,A}(X/(\log X)^A)$ for every fixed
+shift $h\ge 1$ with $h\neq 2$.  We also prove two boundary propositions showing that
+$\lim_{\sigma\to+\infty} 5^\sigma H_\chi(\sigma) = -\chi(5)$ (so $L_w\neq L$ whenever
+$5\nmid q$) and that $w$ decouples the prime indicator from Fermat's congruence
+$q\mid 2^{q-1}-1$ and the reflected base-$2$ exponential gcds
+$\gcd(p\pm 2, 2^{p\pm 1}-1)$ on every twin pair.  Every theorem, proposition, lemma,
+and corollary in this paper has been completely formalized and machine-checked in
+Lean~4 using Mathlib, with zero \texttt{sorry} placeholders and relying solely on
+Lean's three standard foundational axioms.
 \end{abstract}
 
 \maketitle
@@ -294,10 +277,10 @@ $X\ge 2$,
 \end{corollary}
 
 Every statement above---Theorem~\ref{thm:main}, Corollary~\ref{cor:prime-gaps}, and
-each supporting lemma in Sections~\ref{sec:balancing}--\ref{sec:constellations}---is
-formally verified in Lean~4 with zero \texttt{sorry} and zero custom axioms; see
-Section~\ref{sec:formalization} for the complete declaration map and verification
-commands.
+each supporting result in Sections~\ref{sec:balancing}--\ref{sec:boundaries}---is
+formally verified in Lean~4 with zero \texttt{sorry} and zero custom axioms; see the
+Appendix for the Mathlib-only formal challenge, complete declaration map, and
+verification commands.
 
 %% ============================================================================
 \section{Disjoint Twin Edges and Online Prefix Balancing}\label{sec:balancing}
@@ -1336,42 +1319,46 @@ whereas $w$ assigns it weight~$0$.
 \end{remark}
 
 %% ============================================================================
-\section{Formal Verification in Lean 4}\label{sec:formalization}
+\section*{Appendix: Lean 4 formalization certificate and AI declaration}
+\label{app:lean-certificate}
 %% ============================================================================
 
 Every theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:boundaries}
-has been completely formalized and machine-checked in Lean~4 using Mathlib.
+has been completely formalized and machine-checked in Lean~4 using
+\href{https://github.com/leanprover-community/mathlib4}{Mathlib}.  We use Lean~4.35.0
+and Mathlib at revision
+\href{https://github.com/leanprover-community/mathlib4/commit/56a005855ea17e0b0958f73ec801ae140b0a1679}{\texttt{56a005855ea1}}
+(with \texttt{autoImplicit = false} and \texttt{relaxedAutoImplicit = false}).  The
+complete Lean development consists of eight library modules under
+\texttt{TwinFreeLFunctions/} plus root import file (6{,}095 lines), together with a
+Mathlib-only formal specification in \texttt{Challenge/Basic.lean}, its zero-sorry
+proof in \texttt{Solution/Basic.lean}, a \texttt{comparator} configuration
+(\texttt{Comparator/comparator.json}), a Palomar-compatible metadata manifest
+(\texttt{formalization.yaml}), and an axiom audit script (\texttt{VerifyAxioms.lean}).
+The file \texttt{lake-manifest.json} records the pinned revisions of all software
+dependencies.  The formal statements, proof sources, and verification instructions are
+available at
+\begin{center}
+\url{https://github.com/zpconn/twin-free-l-functions}.
+\end{center}
 
-\subsection{Toolchain, build, and axiom audit}
-The formalization resides in the \texttt{lean/} directory of this repository and is
-configured against:
-\begin{itemize}
-\item \textbf{Lean toolchain:} \texttt{leanprover/lean4:v4.35.0};
-\item \textbf{Mathlib revision:} {\small\texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}}
-  (with \texttt{autoImplicit = false});
-\item \textbf{Total size:} 8 modules plus root import file, totaling 6{,}095 lines of
-  Lean~4 code (plus 33 lines in \texttt{VerifyAxioms.lean});
-\item \textbf{Completeness and trust base:} zero \texttt{sorry}, zero \texttt{admit},
-  zero custom \texttt{axiom} declarations, zero \texttt{native\_decide}, and zero
-  \texttt{unsafe} / \texttt{implemented\_by} escapes.
-\end{itemize}
-To reproduce the complete build and axiom audit from the \texttt{lean/} directory:
-\begin{verbatim}
-lake build
-lake env lean VerifyAxioms.lean
-\end{verbatim}
-Running \texttt{VerifyAxioms.lean} executes \texttt{\#print axioms} on
-\texttt{exists\_twin\_free\_weighting} (in namespace \texttt{TwinFreeLFunctions})
-together with all twenty-two supporting headline theorems; every single one reports
-strictly the three standard Lean foundational axioms:
+The formal challenge file \texttt{Challenge/Basic.lean} imports only Mathlib and states
+Theorem~\ref{thm:main}, Corollary~\ref{cor:prime-gaps},
+Proposition~\ref{prop:logRatio-nontrivial}, and Proposition~\ref{prop:fermat-gcd}
+directly over Mathlib primitives, with zero project-local definitions or custom
+structures.  Building the library and solution (\texttt{lake build} and
+\texttt{lake build Challenge Solution}) and executing
+\texttt{lake env lean VerifyAxioms.lean} checks every headline declaration in
+\texttt{Solution.Basic} and \texttt{TwinFreeLFunctions} (25 declarations in total) with
+zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and strictly
+Lean's three standard foundational axioms:
 \[
   \texttt{[propext, Classical.choice, Quot.sound]}.
 \]
-
-\subsection{Paper-to-Lean correspondence}
-
-Table~\ref{tab:lean-map} gives the exact mapping from each statement in this paper to
-its machine-checked declaration in \texttt{lean/TwinFreeLFunctions/}.
+External kernel-only verification against \texttt{Challenge/Basic.lean} may also be
+performed via \texttt{comparator} (\texttt{leanprover/comparator}) using
+\texttt{Comparator/comparator.json}.  Table~\ref{tab:lean-map} records the exact
+correspondence between manuscript results and verified Lean~4 declarations.
 
 \begin{table}[ht]
 \centering
@@ -1382,6 +1369,9 @@ its machine-checked declaration in \texttt{lean/TwinFreeLFunctions/}.
 \begin{tabular}{@{}lll@{}}
 \toprule
 Paper Result & Lean~4 Module & Declaration Name(s) \\
+\midrule
+Formal challenge (Thm.~\ref{thm:main}, Cor.~\ref{cor:prime-gaps}, \S\ref{sec:boundaries}) & \texttt{Solution/Basic.lean} & \texttt{Challenge.exists\_twin\_free\_weighting} \\
+Formal challenge (Prop.~\ref{prop:fermat-gcd}(a)--(b)) & \texttt{Solution/Basic.lean} & \texttt{Challenge.fermat\_gcd\_reflection\_laws} \\
 \midrule
 Theorem~\ref{thm:main} (Main Theorem) & \texttt{Main.lean} & \texttt{exists\_twin\_free\_weighting} \\
 Theorem~\ref{thm:main} (unweighted / core) & \texttt{Main.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{exists\_twin\_free\_weighting\_unweighted}\\\texttt{exists\_twin\_free\_weighting\_core}\end{tabular} \\
@@ -1415,30 +1405,18 @@ Prop.~\ref{prop:fermat-gcd}(c) (decoupling) & \texttt{Boundaries.lean} & \texttt
 \end{tabular}
 \end{table}
 
-%% ============================================================================
-\section{AI Usage Disclosure}\label{sec:ai}
-%% ============================================================================
-
-This work was produced with extensive assistance from generative AI systems under the
-direction of the investigator, Zach Conn, who is the responsible human party for the
-repository and manuscript.  Specifically:
-\begin{itemize}
-\item The underlying mathematical construction and proof strategy were developed with
-  AI research agents under the investigator's direction.
-\item The complete zero-axiom Lean~4 formalization in \texttt{lean/}, including the
-  explicit dyadic bounds, the self-contained McDiarmid and online prefix-balancing
-  libraries, the global Abel-summed holomorphic continuation of $H_\chi(s)$, the
-  full-interval prime-gap corollary (Corollary~\ref{cor:prime-gaps}), and the Section~\ref{sec:boundaries}
-  boundary propositions (Propositions~\ref{prop:logRatio-nontrivial} and~\ref{prop:fermat-gcd}),
-  as well as this LaTeX manuscript and repository documentation, were authored by an AI
-  coding agent (Antigravity) at the investigator's request and verified mechanically by
-  the Lean~4 kernel.
-\end{itemize}
-While every mathematical theorem, proposition, lemma, and corollary in
-Sections~\ref{sec:intro}--\ref{sec:boundaries} has been kernel-checked in Lean~4 with
-only Lean's standard axioms, the natural-language prose, historical framing, and
-interpretive commentary have not yet been reviewed by an independent human
-mathematician.  Further details are recorded in \texttt{AI\_DISCLOSURE.md}.
+This paper and its accompanying Lean~4 repository were produced through human--AI
+collaboration under the direction of the author, Zach Conn, who directed the research
+program, selected this result for standalone formalization, and is accountable for the
+repository and manuscript.  The mathematical proof strategy was developed with AI
+research agents under the author's direction, and the complete zero-axiom Lean~4
+formalization, comparator specification, and LaTeX manuscript were authored by an AI
+coding agent (Antigravity) at the author's request and verified mechanically by the
+Lean~4 kernel.  While every formal mathematical statement and proof in
+Sections~\ref{sec:intro}--\ref{sec:boundaries} is kernel-checked in Lean~4 with only
+Lean's standard axioms, the prose exposition and commentary have not yet undergone
+independent human refereeing.  Additional provenance metadata is recorded in
+\texttt{formalization.yaml} and \texttt{AI\_DISCLOSURE.md}.
 
 %% ============================================================================
 \begin{thebibliography}{9}
@@ -1447,11 +1425,13 @@ mathematician.  Further details are recorded in \texttt{AI\_DISCLOSURE.md}.
 I.~B\'ar\'any and B.~Doerr,
 \emph{Balanced partitions of vector sequences},
 Linear Algebra Appl.\ \textbf{414} (2006), no.~2--3, 464--469.
+\href{https://doi.org/10.1016/j.laa.2005.10.039}{doi:10.1016/j.laa.2005.10.039}.
 
 \bibitem{GrosswaldSchnitzer1978}
 E.~Grosswald and F.~J.~Schnitzer,
 \emph{A class of modified $\zeta$ and $L$-functions},
 Pacific J.\ Math.\ \textbf{74} (1978), no.~2, 357--362.
+\href{https://doi.org/10.2140/pjm.1978.74.357}{doi:10.2140/pjm.1978.74.357}.
 
 \bibitem{McDiarmid1989}
 C.~McDiarmid,
@@ -1459,6 +1439,7 @@ C.~McDiarmid,
 in \emph{Surveys in Combinatorics, 1989} (J.~Siemons, ed.),
 London Math.\ Soc.\ Lecture Note Ser., vol.~141,
 Cambridge Univ.\ Press, Cambridge, 1989, pp.~148--188.
+\href{https://doi.org/10.1017/CBO9781107359949.008}{doi:10.1017/CBO9781107359949.008}.
 
 \end{thebibliography}
 

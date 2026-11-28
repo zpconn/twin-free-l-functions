@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge.Basic",
+  "solution_module": "Solution.Basic",
+  "theorem_names": [
+    "TwinFreeLFunctions.Challenge.exists_twin_free_weighting",
+    "TwinFreeLFunctions.Challenge.fermat_gcd_reflection_laws"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
