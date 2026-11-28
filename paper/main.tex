@@ -1,0 +1,1379 @@
+% Erasing Twin Primes While Preserving All Dirichlet L-Function Zeros
+% and Non-Gap-2 Affine Constellations.
+%
+% DRAFT.  This manuscript and its Lean 4 formalization were prepared with
+% extensive use of generative AI; see Section 7 ("AI usage disclosure")
+% and AI_DISCLOSURE.md in the repository root.  It has NOT yet been
+% verified by a human expert.
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Ree}{\operatorname{Re}}
+\newcommand{\Imm}{\operatorname{Im}}
+
+\title[Twin-free prime weightings preserving all Dirichlet $L$-function zeros]
+{Erasing twin primes while preserving all Dirichlet $L$-function zeros\\
+and non-gap-2 affine constellations}
+
+\author[Zach Conn]{Investigator: Zach Conn}
+\thanks{Zach Conn is the investigator responsible for this work.  The
+mathematical proof, manuscript text, and Lean~4 formalization were developed
+with extensive assistance from generative AI systems; see Section~\ref{sec:ai}
+and \texttt{AI\_DISCLOSURE.md}.  This draft has not yet been reviewed by a
+human referee.}
+
+\date{Draft of 28 November 2026}
+
+\subjclass[2020]{Primary 11N05; Secondary 11M06, 11M26, 11K99, 68V20}
+\keywords{Twin primes, Dirichlet $L$-functions, Euler products, Grosswald--Schnitzer
+modifications, online prefix balancing, McDiarmid inequality, prime constellations,
+formal verification, Lean~4}
+
+\begin{document}
+
+\begin{abstract}
+We construct a deterministic integer-valued weighting $w\colon \N \to \{0,1,2\}$,
+supported strictly on the genuine prime numbers $\PP$, whose support contains no pair
+at distance two ($w(n)\,w(n+2)=0$ for all $n\in\N$), and which simultaneously satisfies
+three rigidity properties:
+\begin{enumerate}
+\item[(i)] For every modulus $q \ge 1$ and every Dirichlet character $\chi\pmod q$
+(including the trivial character modulo~$1$, corresponding to the Riemann zeta function
+$\zeta(s)$), the modified Euler product
+\[
+  L_w(s,\chi) := \prod_{p\in\PP} \bigl(1 - \chi(p)p^{-s}\bigr)^{-w(p)}
+  \qquad (\Ree s > 1)
+\]
+admits a factorization $L_w(s,\chi) = L(s,\chi)\exp(H_\chi(s))$ in $\Ree s > 1$, where
+$H_\chi$ extends to a holomorphic function throughout the half-plane $\Ree s > 0$.
+In particular, $L_w(s,\chi)$ continues meromorphically to $\Ree s > 0$ with the exact
+same zeros and poles, with identical multiplicities, as $L(s,\chi)$.
+\item[(ii)] Given any prescribed countable family $(b_j)_{j\ge 0}$ of bounded complex
+functions on $\N$, one has
+\[
+  \sum_{\substack{p\le N\\ p\in\PP}} \bigl(w(p)-1\bigr)\,b_j(p)
+  = O_{j,\eps}\bigl((N+1)^\eps\bigr)
+  \qquad (\forall\, j\ge 0,\; \forall\,\eps > 0).
+\]
+\item[(iii)] Unconditionally---without assuming the Hardy--Littlewood conjectures or
+even the Prime Number Theorem---for every dimension $d\ge 1$, every $k\ge 0$, every
+system $L_1,\dots,L_k\colon \Z^d\to\Z$ of nonconstant integer affine forms with no two
+identically equal or differing identically by $\pm 2$, every rational box scale
+$0<c<C$, and every bounded complex tuple weight $g$ in any prescribed countable family
+(including $g\equiv 1$), the weighted constellation count on
+$\cD_X = \{\mathbf n\in\{1,\dots,X\}^d : cX\le L_i(\mathbf n)\le CX\ \forall i\}$
+matches the genuine prime constellation count up to
+$O\bigl(X^d\exp(-\tfrac{1}{4}\sqrt{\log X})\bigr)$, and hence up to
+$O_A(X^d/(\log X)^A)$ for every $A>0$.
+\end{enumerate}
+As an immediate corollary via dyadic stitching, for every fixed integer gap $h\ge 1$
+with $h\neq 2$ and every $A>0$, the full-interval weighted prime-pair count
+$\sum_{1\le n\le X} w(n)w(n+h)$ agrees with the genuine prime-pair count
+$\#\{1\le n\le X : n,\,n+h\in\PP\}$ up to $O_{h,A}(X/(\log X)^A)$.
+
+The entire proof is elementary and self-contained, combining congruence disjointness of
+twin-prime edges modulo~$6$, online vector prefix balancing (of B\'ar\'any--Doerr type),
+McDiarmid's bounded-differences inequality over an infinite Rademacher product space,
+and Abel summation.  All results in this paper have been completely formalized and
+machine-checked in Lean~4 with Mathlib (zero \texttt{sorry}, zero custom axioms).
+\end{abstract}
+
+\maketitle
+
+%% ============================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+%% ============================================================================
+
+\subsection{Background and motivation}
+A central theme in analytic number theory is understanding which analytic or
+combinatorial statistics of the prime numbers actually detect the twin-prime
+conjecture, and which remain blind to gap~$2$.  In 1978, Grosswald and
+Schnitzer~\cite{GrosswaldSchnitzer1978} constructed modified Euler products
+$\prod_n (1 - q_n^{-s})^{-1}$ over perturbed real sequences $p_n \le q_n \le p_{n+1}$
+that agree with the Riemann zeta function $\zeta(s)$---and, for a fixed character,
+with $L(s,\chi)$---up to a nonvanishing holomorphic factor in $\Ree s > 0$, showing
+that the zero set of $\zeta(s)$ in the critical strip does not rigidly determine the
+locations of the primes.
+
+In the present paper we ask a sharper, genuinely arithmetic question: \emph{staying
+strictly on the genuine prime numbers $\PP$ with integer Euler-factor multiplicities
+$w(p)\in\{0,1,2\}$, can one erase every single twin-prime pair while simultaneously
+preserving (a) the exact zeros, poles, and multiplicities of \emph{all} Dirichlet
+$L$-functions in $\Ree s > 0$, (b) any countable family of bounded linear prime tests
+to $O(x^\eps)$, and (c) the exact prime-tuple count for \emph{every} non-gap-2 affine
+prime constellation?}
+
+We prove that the answer is yes.  Moreover, the construction is completely
+unconditional and elementary: it requires neither the Hardy--Littlewood $k$-tuples
+conjecture, nor the Generalized Riemann Hypothesis, nor even the Prime Number Theorem.
+Because all twin-prime pairs $(p,p+2)$ above~$7$ satisfy $p\equiv 5\pmod 6$, they form
+a collection of pairwise vertex-disjoint edges on the primes.  Assigning weights
+$1+\eps_p$ and $1-\eps_p$ with $\eps_p\in\{-1,1\}$ to the endpoints of each large twin
+edge (and setting $w(5)=0$, $w(2)=w(3)=w(7)=1$, and $w(p)=1$ on all isolated primes
+$p>7$) annihilates all twin pairs while leaving total mass~$2$ on every large twin
+edge.  The heart of the proof is a two-stage choice of the signs $\eps_p = \delta_D\eta_p$:
+\begin{enumerate}
+\item First, over the infinite fair Rademacher product space $\{0,1\}^\N$, we show via
+McDiarmid's bounded-differences inequality and a union bound over \emph{all}
+subsequent dyadic block-flip vectors $\delta$ that a single universal deterministic
+assignment of initial signs $\eta_*$ protects \emph{every} non-gap-2 affine
+constellation simultaneously against \emph{every} choice of block flips $\delta$,
+provided the dyadic block length $h_m = \lceil\exp(\sqrt{\log 2^m})\rceil$ grows
+super-logarithmically yet subpolynomially.
+\item Second, with $\eta_*$ frozen, we apply an online vector prefix balancing lemma
+(of B\'ar\'any--Doerr type~\cite{BaranyDoerr2006}) independently in each dyad
+$[2^m, 2^{m+1})$ to choose block flips $\delta_D\in\{-1,1\}$ that cancel the real and
+imaginary parts of the first $m$ normalized linear tests on every prefix.  Interleaving
+any prescribed countable bounded test sequence $(b_j)$ with an enumeration of all
+character powers $\chi(p)^k$ ($q\ge 1$, $\chi\pmod q$, $k\ge 1$) yields $O(x^\eps)$
+prefix cancellation for every $\chi(p)^k$, and Abel summation plus the Weierstrass
+$M$-test analytically continues $\log(L_w(s,\chi)/L(s,\chi))$ to a holomorphic function
+$H_\chi(s)$ on the entire half-plane $\Ree s > 0$.
+\end{enumerate}
+
+The upshot is an unconditional structural barrier: any proof of the twin-prime
+conjecture must make essential use of arithmetic information beyond (i) the complete
+table of zeros and poles (with multiplicities) of all Dirichlet $L$-functions in
+$\Ree s > 0$, (ii) any countable suite of bounded linear measurements of the primes up
+to $O(x^\eps)$, and (iii) the exact counts of all prime constellations avoiding gap~$2$.
+In Section~\ref{sec:boundaries} we explain concretely what separates genuine primes
+from~$w$---notably functional equations, explicit formulas, and the Fermat congruence
+$q\mid 2^{q-1}-1$.
+
+\subsection{Definitions and main statements}
+
+For $d\ge 1$, an \emph{integer affine linear form} on $\Z^d$ is a function
+$L\colon\Z^d\to\Z$ of the shape
+\[
+  L(\mathbf n) = \sum_{r=1}^d a_r n_r + a_0
+  \qquad (a_0, a_1,\dots, a_d\in\Z).
+\]
+We call $L$ \emph{nonconstant} if $(a_1,\dots,a_d)\neq \mathbf 0$.
+
+\begin{definition}[Gap-2-free affine system]\label{def:gap-two-free}
+A finite family $\cS = (L_1,\dots,L_k)$ of integer affine linear forms on $\Z^d$ is
+\emph{gap-2-free} if every $L_i$ is nonconstant and, for all $1\le i < j\le k$, the
+difference $L_i - L_j$ is not identically equal to $0$, $2$, or $-2$ on $\Z^d$.
+\end{definition}
+
+Given $d\ge 1$, a system $\cS = (L_1,\dots,L_k)$ on $\Z^d$, rational box scales
+$0<c<C$, and an integer $X\ge 1$, define the integer box domain
+\begin{equation}\label{eq:affine-box}
+  \cD_X(\cS;c,C) := \bigl\{\mathbf n \in \{1,\dots,X\}^d :
+    cX \le L_i(\mathbf n) \le CX \ \text{for all } 1\le i\le k\bigr\}.
+\end{equation}
+For any function $w\colon\N\to\N$ (extended by $w(m)=0$ for $m<0$, though in
+\eqref{eq:affine-box} we always have $L_i(\mathbf n) \ge cX > 0$ for $X\ge 1$) and any
+complex tuple weight $g\colon \Z^d\to\C$, write
+\[
+  \Sigma_w(\cS;c,C;g;X) := \sum_{\mathbf n\in\cD_X(\cS;c,C)}
+    g(\mathbf n)\prod_{i=1}^k w\bigl(L_i(\mathbf n)\bigr),
+  \qquad
+  \Sigma_{\PP}(\cS;c,C;g;X) := \sum_{\mathbf n\in\cD_X(\cS;c,C)}
+    g(\mathbf n)\prod_{i=1}^k \one_{\PP}\bigl(L_i(\mathbf n)\bigr),
+\]
+where $\one_{\PP}$ denotes the indicator function of the genuine primes $\PP$.
+
+A countable family of functions $b=(b_j)_{j\ge 0}$, $b_j\colon\N\to\C$, is
+\emph{bounded} if for every $j\ge 0$ there exists $B_j\ge 0$ such that
+$|b_j(n)|\le B_j$ for all $n\in\N$.  Similarly, a countable family of tuple weights
+$\mathcal G = (g_{d,m})_{d,m\ge 0}$, $g_{d,m}\colon\Z^d\to\C$, is \emph{bounded} if for
+every $d,m\ge 0$ there exists $G_{d,m}\ge 0$ such that $|g_{d,m}(\mathbf n)|\le G_{d,m}$
+for all $\mathbf n\in\Z^d$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $b=(b_j)_{j\ge 0}$ be any countable bounded family of complex functions on $\N$,
+and let $\mathcal G = (g_{d,m})_{d,m\ge 0}$ be any countable bounded family of complex
+tuple weights.  Then there exists a deterministic function $w\colon\N\to\{0,1,2\}$
+satisfying all of the following properties simultaneously:
+\begin{enumerate}
+\item \textbf{Twin-free prime support and exact local structure.}
+  \begin{itemize}
+  \item $w(n) = 0$ for every non-prime $n\in\N$, and $w(n)\in\{0,1,2\}$ for all $n\in\N$;
+  \item $w(n)\,w(n+2) = 0$ for every $n\in\N$;
+  \item $w(2)=w(3)=w(7)=1$ and $w(5)=0$;
+  \item $w(p)=1$ for every isolated prime $p>7$ (i.e.\ neither $p-2$ nor $p+2$ is prime);
+  \item $w(p) + w(p+2) = 2$ for every twin-prime pair $(p,p+2)$ with $p>7$;
+  \item more generally, $w(p)=1$ whenever $p>7$ is prime, $p+2$ is composite, and
+  $3\nmid p+2$.
+  \end{itemize}
+\item \textbf{Exact preservation of all Dirichlet $L$-function zeros and poles in $\Ree s > 0$.}
+  For every modulus $q\ge 1$ and every Dirichlet character $\chi\pmod q$, there exists
+  a function $H_\chi\colon\C\to\C$ holomorphic on the open half-plane
+  $\{s\in\C : \Ree s > 0\}$ such that:
+  \begin{itemize}
+  \item for every $s\in\C$ with $\Ree s > 1$, the modified Euler product converges to
+  \begin{equation}\label{eq:euler-product}
+    L_w(s,\chi) := \prod_{p\in\PP} \bigl(1 - \chi(p)p^{-s}\bigr)^{-w(p)}
+    = L(s,\chi)\exp\bigl(H_\chi(s)\bigr),
+  \end{equation}
+  and in particular for $q=1$ ($\chi=1$),
+  \[
+    \prod_{p\in\PP}\bigl(1 - p^{-s}\bigr)^{-w(p)}
+    = \zeta(s)\exp\bigl(H_1(s)\bigr)
+    \qquad (\Ree s > 1);
+  \]
+  \item defining $L_w(s,\chi) := L(s,\chi)\exp(H_\chi(s))$ on $\{s\in\C : \Ree s > 0\}$,
+  for every $s$ with $\Ree s > 0$ we have $L_w(s,\chi)=0 \iff L(s,\chi)=0$, and the
+  meromorphic order of $L_w(\cdot,\chi)$ at $s$ equals the meromorphic order of
+  $L(\cdot,\chi)$ at~$s$:
+  \[
+    \ord_s L_w(\cdot,\chi) = \ord_s L(\cdot,\chi) \qquad (\Ree s > 0).
+  \]
+  \end{itemize}
+\item \textbf{Arbitrary countable linear tests to $O(x^\eps)$.}
+  For every $j\ge 0$ and every $\eps>0$, there exists $C_{j,\eps}>0$ such that
+  \begin{equation}\label{eq:linear-tests}
+    \left|\sum_{\substack{p\le N\\ p\in\PP}} \bigl(w(p)-1\bigr)\,b_j(p)\right|
+    \le C_{j,\eps}\,(N+1)^\eps
+    \qquad (\forall\,N\in\N).
+  \end{equation}
+\item \textbf{All non-gap-2 affine prime constellations.}
+  For every $d\ge 1$, every $k\ge 0$, every gap-2-free system $\cS=(L_1,\dots,L_k)$ of
+  integer affine forms on $\Z^d$, every pair of rational scales $0<c<C$, and every
+  weight $g \in \{\mathbf 1\}\cup\{g_{d,m} : m\ge 0\}$, there exists a constant
+  $K = K(\cS,c,C,g) > 0$ such that for all integers $X\ge 1$,
+  \begin{equation}\label{eq:constellations-exp}
+    \bigl|\Sigma_w(\cS;c,C;g;X) - \Sigma_{\PP}(\cS;c,C;g;X)\bigr|
+    \le K\, X^d \exp\!\Bigl(-\tfrac{1}{4}\sqrt{\log X}\Bigr).
+  \end{equation}
+  Consequently, for every $A>0$ there exists $K_A = K_A(\cS,c,C,g,A)>0$ such that for
+  all integers $X\ge 2$,
+  \begin{equation}\label{eq:constellations-log}
+    \bigl|\Sigma_w(\cS;c,C;g;X) - \Sigma_{\PP}(\cS;c,C;g;X)\bigr|
+    \le K_A\,\frac{X^d}{(\log X)^A}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Specializing Theorem~\ref{thm:main}(4) to the 1-dimensional system $(n, n+h)$ on dyadic
+boxes and stitching intervals together via strong induction yields full-interval
+preservation for every non-twin prime gap.
+
+\begin{corollary}[Full-interval preservation of all prime gaps $h\neq 2$]\label{cor:prime-gaps}
+Let $w$ be any weighting satisfying Theorem~\ref{thm:main}.  Then for every positive
+integer $h\neq 2$ (such as cousin primes $h=4$, sexy primes $h=6$, or any even gap
+$h=2r\ge 4$) and every $A>0$, there exists $K_{h,A}>0$ such that for all integers
+$X\ge 2$,
+\begin{equation}\label{eq:prime-gaps-full}
+  \left|\sum_{n=1}^X w(n)\,w(n+h) - \sum_{\substack{1\le n\le X\\ n,\,n+h\in\PP}} 1\right|
+  \le K_{h,A}\,\frac{X}{(\log X)^A}.
+\end{equation}
+\end{corollary}
+
+Every statement above---Theorem~\ref{thm:main}, Corollary~\ref{cor:prime-gaps}, and
+each supporting lemma in Sections~\ref{sec:balancing}--\ref{sec:constellations}---is
+formally verified in Lean~4 with zero \texttt{sorry} and zero custom axioms; see
+Section~\ref{sec:formalization} for the complete declaration map and verification
+commands.
+
+%% ============================================================================
+\section{Disjoint Twin Edges and Online Prefix Balancing}\label{sec:balancing}
+%% ============================================================================
+
+\subsection{Disjointness of large twin edges and the weight function}
+
+We say that $p\in\N$ is a \emph{large twin-prime start} if $p>7$ and both $p$ and
+$p+2$ are prime; write $\mathcal T_{>7}$ for the set of large twin-prime starts.
+
+\begin{lemma}[Disjointness of large twin edges]\label{lem:twin-edges}
+Every $p\in\mathcal T_{>7}$ satisfies $p\equiv 5\pmod 6$ and $p+2\equiv 1\pmod 6$.
+Consequently, for any $p,q\in\mathcal T_{>7}$, we have $p\neq q+2$; that is, the
+large twin edges $\{(p,p+2) : p\in\mathcal T_{>7}\}$ are pairwise vertex-disjoint.
+\end{lemma}
+
+\begin{proof}
+Since $p>7>3$ is prime, $2\nmid p$ and $3\nmid p$, so $p\equiv 1\text{ or }5\pmod 6$.
+If $p\equiv 1\pmod 6$, then $3\mid p+2$; since $p+2>9>3$, $p+2$ cannot be prime,
+contradiction.  Hence $p\equiv 5\pmod 6$ and $p+2\equiv 1\pmod 6$.  It follows
+immediately that no $p\in\mathcal T_{>7}$ can equal $q+2$ for any $q\in\mathcal T_{>7}$.
+\end{proof}
+
+Given any sign function $\eps\colon\N\to\{-1,1\}$, define $w_\eps\colon\N\to\N$ by
+\begin{equation}\label{eq:weight-def}
+  w_\eps(n) := \begin{cases}
+    0 & \text{if } n = 5,\\
+    1 + \eps(n) & \text{if } n\in\mathcal T_{>7},\\
+    1 - \eps(n-2) & \text{if } n\neq 5,\; n\notin\mathcal T_{>7},\text{ and } n-2\in\mathcal T_{>7},\\
+    1 & \text{if } n\in\PP \text{ and none of the above hold},\\
+    0 & \text{otherwise.}
+  \end{cases}
+\end{equation}
+
+\begin{proposition}[Exact local properties and prefix pairing]\label{prop:prefix-pairing}
+For every sign function $\eps\colon\N\to\{-1,1\}$, the function $w_\eps$ satisfies:
+\begin{enumerate}
+\item[(a)] $w_\eps(n)=0$ for $n\notin\PP$, $w_\eps(n)\in\{0,1,2\}$ for all $n\in\N$,
+$w_\eps(2)=w_\eps(3)=w_\eps(7)=1$, $w_\eps(5)=0$, and $w_\eps(n)\,w_\eps(n+2)=0$ for
+all $n\in\N$.
+\item[(b)] $w_\eps(p)=1$ on every isolated prime $p>7$, and $w_\eps(p)+w_\eps(p+2)=2$
+on every large twin edge $(p,p+2)$ ($p\in\mathcal T_{>7}$).
+\item[(c)] If $p>7$ is prime, $p+2$ is composite, and $3\nmid p+2$, then $w_\eps(p)=1$.
+\item[(d)] For every function $f\colon\N\to\C$ and every $N\in\N$,
+\begin{equation}\label{eq:prefix-pairing}
+  \sum_{\substack{p\le N\\ p\in\PP}} \bigl(w_\eps(p)-1\bigr)f(p)
+  = -\one_{N\ge 5}\,f(5)
+    + \sum_{\substack{p\le N\\ p\in\mathcal T_{>7}}} \eps(p)\bigl(f(p)-f(p+2)\bigr)
+    + \sum_{\substack{p\le N < p+2\\ p\in\mathcal T_{>7}}} \eps(p)\,f(p+2),
+\end{equation}
+and the final cut-edge sum contains at most one term.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:twin-edges}, the cases $n\in\mathcal T_{>7}$ and
+$n-2\in\mathcal T_{>7}$ are mutually exclusive, and if $n-2\in\mathcal T_{>7}$ then
+$n=(n-2)+2$ is prime.  Hence $w_\eps$ vanishes off $\PP$ and takes values in $\{0,1,2\}$.
+For $w_\eps(n)\,w_\eps(n+2)=0$: if either $n$ or $n+2$ is composite, the product is~$0$;
+if both are prime and $n\le 7$, then $n\in\{3,5\}$, so one factor is $w_\eps(5)=0$; if
+both are prime and $n>7$, then $n\in\mathcal T_{>7}$, so
+$w_\eps(n)w_\eps(n+2)=(1+\eps(n))(1-\eps(n))=0$.  This proves~(a) and~(b).
+
+For~(c), suppose $p>7$ is prime, $p+2$ is composite, and $3\nmid p+2$.  If $p-2$ were
+prime, then $p-2>7$ (since $p=8,9$ are composite), so $p-2\in\mathcal T_{>7}$, forcing
+$p-2\equiv 5\pmod 6$ by Lemma~\ref{lem:twin-edges} and thus $p+2\equiv 3\pmod 6$,
+contradicting $3\nmid p+2$.  Hence $p$ is isolated and $w_\eps(p)=1$.
+
+For~(d), on primes $p\in\PP$ we have
+\[
+  w_\eps(p)-1 = -\one_{p=5} + \eps(p)\one_{p\in\mathcal T_{>7}}
+  - \eps(p-2)\one_{p-2\in\mathcal T_{>7}},
+\]
+by disjointness of $\{5\}$, $\mathcal T_{>7}$, and $\mathcal T_{>7}+2$.  Summing over
+$p\le N$, reindexing the third sum by $q=p-2$ (which ranges over $q\in\mathcal T_{>7}$
+with $q+2\le N$), and adding and subtracting the cut terms with $q\le N < q+2$ gives
+\eqref{eq:prefix-pairing}.  Finally, any two integers $p,q\in\mathcal T_{>7}$ with
+$p,q\le N < p+2, q+2$ must lie in $\{N-1,N\}$, so $|p-q|\le 1$; since
+$p\equiv q\equiv 5\pmod 6$, we must have $p=q$.
+\end{proof}
+
+\begin{remark}
+Part~(c) of Proposition~\ref{prop:prefix-pairing} reflects an arithmetic observation
+from~\cite{TWINS168}: every prime $p>7$ whose shift $p+2$ is rough (e.g.\ a product of
+two or three primes exceeding $X^{10/57}$ in Chen's theorem, hence coprime to~$3$) is
+necessarily isolated and therefore receives weight $w_\eps(p)=1$ identically.
+\end{remark}
+
+\subsection{Online vector prefix balancing}
+
+The key linear-algebraic engine for balancing all linear prime tests simultaneously is
+the following online sign-selection lemma (of B\'ar\'any--Doerr
+type~\cite{BaranyDoerr2006}).
+
+\begin{theorem}[Online vector prefix balancing]\label{thm:prefix-balancing}
+Let $d', M\in\N$, $R\ge 0$, and let $v_1,\dots,v_M \in \R^{d'}$ satisfy
+$\|v_k\|_\infty \le R$ for all $1\le k\le M$.  Then there exist signs
+$\delta_1,\dots,\delta_M\in\{-1,1\}$ such that every prefix sum satisfies
+\begin{equation}\label{eq:prefix-bal-bound}
+  \left\|\sum_{k=1}^r \delta_k v_k\right\|_\infty \le 2 d' R
+  \qquad \text{for all } 0\le r\le M.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We construct inductively for $s=0,1,\dots,M$ a fractional coefficient vector
+$x^{(s)} = (x^{(s)}_1,\dots,x^{(s)}_M)\in[-1,1]^M$ such that:
+\begin{enumerate}
+\item[(i)] $x^{(s)}_k = 0$ for all $k > s$;
+\item[(ii)] $\sum_{k=1}^M x^{(s)}_k v_k = \mathbf 0 \in \R^{d'}$;
+\item[(iii)] the active set $A_s := \{k \le s : |x^{(s)}_k| < 1\}$ has cardinality
+$|A_s| \le d'$;
+\item[(iv)] once a coordinate reaches $\pm 1$, it remains frozen forever: if $s_1\le s_2$
+and $|x^{(s_1)}_k|=1$, then $x^{(s_2)}_k = x^{(s_1)}_k$.
+\end{enumerate}
+
+For $s=0$, set $x^{(0)}=\mathbf 0$; all four invariants hold trivially since
+$A_0=\emptyset$.  Given $x^{(s)}$ satisfying (i)--(iv) with $s<M$, let
+$y^{(0)} := x^{(s)}$ and consider the candidate active set $S_0 := A_s \cup \{s+1\}$.
+Note that $y^{(0)}_{s+1} = 0\in(-1,1)$, so $S_0$ is precisely the set of indices
+$k\le s+1$ with $|y^{(0)}_k|<1$, and $|S_0|\le d'+1$.
+
+If $|S_0|\le d'$, we simply set $x^{(s+1)} := y^{(0)}$ and all four invariants hold
+for $s+1$.  Otherwise, $|S_0| = d'+1 > \dim_\R(\R^{d'})$.  Consider the linear map
+$T\colon \R^{S_0}\to\R^{d'}$ given by $T(u) = \sum_{k\in S_0} u_k v_k$.  By
+rank--nullity, $\ker T$ is nontrivial, so there exists a nonzero vector
+$u\in\R^{S_0}$ with $\sum_{k\in S_0} u_k v_k = \mathbf 0$.  For each $k\in S_0$ with
+$u_k\neq 0$, define the positive hitting time
+\[
+  t_k := \begin{cases}
+    (1 - y^{(0)}_k)/u_k & \text{if } u_k > 0,\\
+    (-1 - y^{(0)}_k)/u_k & \text{if } u_k < 0.
+  \end{cases}
+\]
+Because $|y^{(0)}_k|<1$, we have $t_k>0$ for every $k\in S_0$ with $u_k\neq 0$.  Let
+$t^* := \min\{t_k : k\in S_0,\; u_k\neq 0\} > 0$, attained at some $k^*\in S_0$.
+Define $x^{(s+1)}\in\R^M$ by
+\[
+  x^{(s+1)}_k := \begin{cases}
+    y^{(0)}_k + t^* u_k & \text{if } k\in S_0,\\
+    y^{(0)}_k & \text{if } k\notin S_0.
+  \end{cases}
+\]
+By choice of $t^*$, every $k\in S_0$ remains in $[-1,1]$, while $x^{(s+1)}_{k^*}\in\{-1,1\}$
+freezes.  Coordinates outside $S_0$ (in particular all previously frozen coordinates
+and all $k>s+1$) are unchanged.  Moreover,
+\[
+  \sum_{k=1}^M x^{(s+1)}_k v_k
+  = \sum_{k=1}^M y^{(0)}_k v_k + t^*\sum_{k\in S_0} u_k v_k = \mathbf 0 + \mathbf 0 = \mathbf 0,
+\]
+and the new active set $A_{s+1}\subseteq S_0\setminus\{k^*\}$ has size
+$|A_{s+1}|\le |S_0|-1 = d'$.  This completes the induction.
+
+At $s=M$, define the final signs $\delta_k\in\{-1,1\}$ by $\delta_k := x^{(M)}_k$ if
+$|x^{(M)}_k|=1$, and $\delta_k := 1$ if $|x^{(M)}_k|<1$.  Now fix any prefix
+$0\le r\le M$.  By~(iv), every index $k\le r$ with $k\notin A_r$ was already frozen at
+step~$r$, so $\delta_k = x^{(M)}_k = x^{(r)}_k$.  By~(i) and~(ii),
+$\sum_{k=1}^r x^{(r)}_k v_k = \mathbf 0$.  Therefore,
+\[
+  \sum_{k=1}^r \delta_k v_k
+  = \sum_{k=1}^r \bigl(\delta_k - x^{(r)}_k\bigr) v_k
+  = \sum_{k\in A_r} \bigl(\delta_k - x^{(r)}_k\bigr) v_k.
+\]
+Since $|\delta_k - x^{(r)}_k| \le 2$, $\|v_k\|_\infty \le R$, and $|A_r|\le d'$, the
+triangle inequality gives
+\[
+  \left\|\sum_{k=1}^r \delta_k v_k\right\|_\infty
+  \le \sum_{k\in A_r} 2R = 2\,|A_r|\,R \le 2 d' R. \qedhere
+\]
+\end{proof}
+
+\subsection{Dyadic blocks and countable linear prime tests}
+
+For each dyad index $m\in\N$, define the block length
+\begin{equation}\label{eq:hDyad}
+  h_m := \max\Bigl(1,\; \Bigl\lceil \exp\bigl(\sqrt{\log(2^m)}\bigr) \Bigr\rceil\Bigr).
+\end{equation}
+Notice that $h_m$ is nondecreasing in $m$, satisfies
+$\exp(\sqrt{\log 2^m}) \le h_m \le 2\exp(\sqrt{\log 2^m})$, and grows faster than
+every power of $m$ yet slower than every power of $2^m$.
+
+In each dyad $[2^m, 2^{m+1})$, list all large twin-prime starts in increasing order as
+$p_{m,0} < p_{m,1} < \dots < p_{m,L_m-1}$ (where $L_m \le 2^m$), and partition the
+indices $\{0,\dots,L_m-1\}$ into $B_m := \lceil L_m / h_m\rceil \le \lfloor 2^m/h_m\rfloor + 1$
+consecutive blocks $D_{m,0},\dots,D_{m,B_m-1}$ of size at most $h_m$ each.
+
+Given any initial Boolean coin assignment $\eta\colon\N\to\{0,1\}$ (represented as
+signs $\eta_{\mathrm{sign}}(p)\in\{-1,1\}$) and any block-flip assignment
+$\delta = (\delta_{m,b})_{m\ge 0,\,0\le b< B_m}$ with $\delta_{m,b}\in\{-1,1\}$, define
+the combined sign
+\begin{equation}\label{eq:combined-sign}
+  \eps_{\delta,\eta}(p) :=
+  \begin{cases}
+    \delta_{m,b}\,\eta_{\mathrm{sign}}(p) & \text{if } p\in\mathcal T_{>7}
+      \text{ lies in block } D_{m,b}\text{ of dyad } m=\lfloor\log_2 p\rfloor,\\
+    1 & \text{otherwise.}
+  \end{cases}
+\end{equation}
+
+\begin{proposition}[Dyadic block balancing for countable linear tests]\label{prop:linear-tests}
+Let $b=(b_j)_{j\ge 0}$ be a bounded countable family of functions $\N\to\C$, and put
+$B_j := \max(1, \sup_{n\in\N}|b_j(n)|)$.  Then for \emph{every} initial coin assignment
+$\eta\colon\N\to\{0,1\}$, there exists a choice of block flips $\delta = \delta(b,\eta)$
+in $\{-1,1\}$ such that the weighting $w := w_{\eps_{\delta,\eta}}$ satisfies, for
+every $j\ge 0$ and every $N\in\N$ (with $M_N := \lfloor\log_2(N+1)\rfloor$),
+\begin{equation}\label{eq:linear-prefix-explicit}
+  \left|\sum_{\substack{p\le N\\ p\in\PP}} \bigl(w(p)-1\bigr)\,b_j(p)\right|
+  \le B_j\,(2^{j+2} + 20)\,(M_N + 1)^2\, h_{M_N}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Rescale each test to $\widetilde b_j(n) := b_j(n)/B_j$, so $|\widetilde b_j(n)|\le 1$.
+Fix a dyad $m\in\N$.  For each block $0\le b < B_m$ and each protected test index
+$0\le j < m$, form the complex block sum
+\[
+  S_{m,b}(j) := \sum_{p\in D_{m,b}} \eta_{\mathrm{sign}}(p)\,
+    \bigl(\widetilde b_j(p) - \widetilde b_j(p+2)\bigr).
+\]
+Since $|D_{m,b}|\le h_m$ and $|\widetilde b_j(p)-\widetilde b_j(p+2)|\le 2$, we have
+$|S_{m,b}(j)|\le 2 h_m$.  Packing the real and imaginary parts of
+$(S_{m,b}(0),\dots,S_{m,b}(m-1))$ into a vector $v_b\in\R^{2m}$ gives
+$\|v_b\|_\infty \le 2 h_m$.  Applying Theorem~\ref{thm:prefix-balancing} in dimension
+$d'=2m$ with $R=2 h_m$ yields signs $\delta_{m,0},\dots,\delta_{m,B_m-1}\in\{-1,1\}$
+such that for every block prefix $0\le r\le B_m$ and every $j<m$,
+\[
+  \left|\sum_{b=0}^{r-1} \delta_{m,b} S_{m,b}(j)\right|
+  \le \bigl|\Ree(\cdots)\bigr| + \bigl|\Imm(\cdots)\bigr|
+  \le 2\cdot \bigl(2(2m)(2 h_m)\bigr) = 16 m h_m.
+\]
+For any cutoff $N\in\N$, the large twin starts $p\le N$ in dyad~$m$ form an initial
+segment of the sorted list $p_{m,0}<\dots<p_{m,L_m-1}$, which decomposes into $r$
+complete blocks plus at most $h_m$ remaining starts in block~$r$.  Thus, whenever
+$j < m$,
+\[
+  \left|\sum_{\substack{p\le N,\,p\in\mathcal T_{>7}\\ \lfloor\log_2 p\rfloor = m}}
+    \eps_{\delta,\eta}(p)\bigl(\widetilde b_j(p)-\widetilde b_j(p+2)\bigr)\right|
+  \le 16 m h_m + 2 h_m = (16m + 2) h_m.
+\]
+
+Now fix $j\ge 0$ and $N\in\N$, and apply Proposition~\ref{prop:prefix-pairing}(d) to
+$\widetilde b_j$.  The $p=5$ term and the cut-edge term each have modulus at most~$1$.
+In the paired sum over $p\le N$, $p\in\mathcal T_{>7}$:
+\begin{itemize}
+\item Starts with $\lfloor\log_2 p\rfloor \le j$ satisfy $p < 2^{j+1}$, contributing
+at most $2\cdot 2^{j+1} = 2^{j+2}$.
+\item Starts with $j < \lfloor\log_2 p\rfloor \le M_N$ are grouped by dyad $m$.  There
+are at most $M_N+1$ such dyads, and each contributes at most
+$(16 m + 2)h_m \le 18(M_N+1) h_{M_N}$, for a total of at most $18(M_N+1)^2 h_{M_N}$.
+\end{itemize}
+Combining all four pieces and using $1\le (M_N+1)^2 h_{M_N}$ gives
+\[
+  \left|\sum_{\substack{p\le N\\ p\in\PP}} \bigl(w(p)-1\bigr)\widetilde b_j(p)\right|
+  \le 2 + 2^{j+2} + 18(M_N+1)^2 h_{M_N}
+  \le (2^{j+2} + 20)(M_N+1)^2 h_{M_N}.
+\]
+Multiplying both sides by $B_j$ proves \eqref{eq:linear-prefix-explicit}.
+\end{proof}
+
+\begin{corollary}[Subpolynomial $O((N+1)^\eps)$ bound]\label{cor:linear-rpow}
+Under the hypotheses of Proposition~\ref{prop:linear-tests}, for every $j\ge 0$ and
+every $\eps>0$ there exists $C_{j,\eps}>0$ such that
+\[
+  \left|\sum_{\substack{p\le N\\ p\in\PP}} \bigl(w(p)-1\bigr)\,b_j(p)\right|
+  \le C_{j,\eps}\,(N+1)^\eps
+  \qquad (\forall\,N\in\N).
+\]
+\end{corollary}
+
+\begin{proof}
+Put $u := \log(N+1) \ge 0$ and $m := M_N = \lfloor\log_2(N+1)\rfloor$, so
+$m\log 2 \le u$.  By Cauchy--Schwarz / completing the square,
+$\sqrt u \le \frac{\eps}{2}u + \frac{1}{2\eps}$, whence
+$h_m \le 2\exp(\sqrt u) \le 2 e^{1/(2\eps)} e^{(\eps/2)u}$.
+Similarly, since $\frac{\eps}{4}u \le e^{(\eps/4)u}$, we have
+$m + 1 \le \bigl(\frac{4}{\eps\log 2} + 1\bigr) e^{(\eps/4)u}$, so
+$(m+1)^2 h_m \le C_0(\eps)\,e^{\eps u} = C_0(\eps)\,(N+1)^\eps$.  Combining with
+Proposition~\ref{prop:linear-tests} gives the claim.
+\end{proof}
+
+%% ============================================================================
+\section{Preserving All Dirichlet $L$-Function Zeros and Poles in $\Ree s > 0$}\label{sec:dirichlet}
+%% ============================================================================
+
+For each modulus $q\ge 1$, the group of Dirichlet characters modulo~$q$ is finite, so
+the index set
+\[
+  \mathcal I := \bigl\{(q,\chi,k) : q\ge 1,\; \chi\text{ a Dirichlet character mod }q,\; k\ge 1\bigr\}
+\]
+is countable and nonempty.  Choosing a surjection $\N\to\mathcal I$, we interleave the
+user-supplied bounded test family $(b_j)_{j\ge 0}$ (at even indices $2j$) with the
+character powers $n\mapsto \chi(n)^k$ (at odd indices $2m+1$) to obtain a single
+bounded countable family $\widetilde b = (\widetilde b_j)_{j\ge 0}$ (since
+$|\chi(n)^k|\le 1$).
+
+Applying Proposition~\ref{prop:linear-tests} and Corollary~\ref{cor:linear-rpow} to
+$\widetilde b$ yields a weighting $w\colon\N\to\{0,1,2\}$ such that, for every $q\ge 1$,
+every Dirichlet character $\chi\pmod q$, every integer $k\ge 1$, and every $\eps>0$,
+there exists $C = C(\chi,k,\eps)>0$ with
+\begin{equation}\label{eq:char-power-rpow}
+  \bigl|A_{w,\chi,k}(N)\bigr| \le C\,(N+1)^\eps
+  \qquad (\forall\,N\in\N),
+\end{equation}
+where we write
+\[
+  A_{w,\chi,k}(N) := \sum_{\substack{p\le N\\ p\in\PP}} \bigl(w(p)-1\bigr)\,\chi(p)^k.
+\]
+We now construct $H_\chi(s)$ directly on the entire half-plane $\Ree s > 0$ by Abel
+summation.
+
+\begin{lemma}[Complex-power difference bound and finite Abel summation]\label{lem:cpow-diff}
+\leavevmode
+\begin{enumerate}
+\item[(a)] For every integer $n\ge 1$ and every $z\in\C$ with $\Ree z > 0$,
+\[
+  \bigl|n^{-z} - (n+1)^{-z}\bigr| \le |z|\,n^{-\Ree z - 1}.
+\]
+\item[(b)] For any sequences $a,f\colon\N\to\C$ with $a(0)=0$ and any $M\in\N$, setting
+$A(n):=\sum_{i=0}^n a(i)$,
+\begin{equation}\label{eq:finite-abel}
+  \sum_{n=0}^M a(n)f(n)
+  = \sum_{n=1}^{M-1} A(n)\bigl(f(n)-f(n+1)\bigr) + A(M)f(M).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), define $g(x) := \exp(-z\log x) = x^{-z}$ for $x\in[n,n+1]$.  Then
+$g'(x) = -z x^{-1}\exp(-z\log x)$ satisfies
+$|g'(x)| = |z|\,x^{-\Ree z - 1} \le |z|\,n^{-\Ree z - 1}$ on $[n,n+1]$ because
+$-\Ree z - 1 < 0$.  By the mean-value inequality on the convex interval $[n,n+1]$,
+$|g(n+1)-g(n)| \le |z|\,n^{-\Ree z - 1}$.  Part~(b) follows immediately by induction
+on~$M$, using $A(0)=a(0)=0$.
+\end{proof}
+
+For each $q\ge 1$, Dirichlet character $\chi\pmod q$, integer $k\ge 1$, and $s\in\C$,
+define
+\begin{equation}\label{eq:F-and-H}
+  F_{w,\chi,k}(s) := \sum_{n=1}^\infty A_{w,\chi,k}(n)\bigl(n^{-ks} - (n+1)^{-ks}\bigr),
+  \qquad
+  H_\chi(s) := \sum_{k=1}^\infty \frac{1}{k}\,F_{w,\chi,k}(s).
+\end{equation}
+
+\begin{proposition}[Analytic continuation of $F_{w,\chi,k}$]\label{prop:F-holomorphic}
+Suppose $w\colon\N\to\{0,1,2\}$ satisfies \eqref{eq:char-power-rpow}.  Then for every
+$q\ge 1$, every Dirichlet character $\chi\pmod q$, and every $k\ge 1$:
+\begin{enumerate}
+\item[(a)] The series defining $F_{w,\chi,k}(s)$ converges uniformly on every disk
+$B(s_0, \Ree s_0/2)$ with $\Ree s_0 > 0$, and hence $F_{w,\chi,k}$ is holomorphic on
+$\{s\in\C : \Ree s > 0\}$.
+\item[(b)] Whenever $k\,\Ree s > 1$, the raw prime series converges absolutely and
+\begin{equation}\label{eq:F-eq-prime-sum}
+  F_{w,\chi,k}(s)
+  = \sum_{p\in\PP} \bigl(w(p)-1\bigr)\,\chi(p)^k\,p^{-ks}.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Fix $s_0\in\C$ with $\sigma := \Ree s_0 > 0$, and set $U := B(s_0, \sigma/2)$ and
+$R := |s_0| + \sigma/2$.  For every $s\in U$, we have $\Ree s > \sigma/2$ and
+$|s|\le R$.  Applying \eqref{eq:char-power-rpow} with $\eps = \sigma/4$ yields $C>0$
+such that $|A_{w,\chi,k}(n)| \le C(n+1)^{\sigma/4} \le C 2^{\sigma/4} n^{\sigma/4}$
+for all $n\ge 1$.  By Lemma~\ref{lem:cpow-diff}(a) and $k\ge 1$,
+\[
+  \bigl|A_{w,\chi,k}(n)\bigl(n^{-ks}-(n+1)^{-ks}\bigr)\bigr|
+  \le \bigl(C 2^{\sigma/4} k R\bigr)\, n^{\sigma/4 - k\sigma/2 - 1}
+  \le \bigl(C 2^{\sigma/4} k R\bigr)\, n^{-1-\sigma/4}
+\]
+uniformly for $s\in U$.  Because $\sum_{n\ge 1} n^{-1-\sigma/4} < \infty$ and each
+summand is entire in~$s$, the Weierstrass $M$-test gives uniform convergence on $U$,
+so $F_{w,\chi,k}$ is holomorphic on $U$, hence at $s_0$.  This proves~(a).
+
+For~(b), suppose $k\Ree s > 1$ (which implies $\Ree s > 0$).  Set
+$a(n) := \one_{\PP}(n)(w(n)-1)\chi(n)^k$ and $f(n) := n^{-ks}$.  Since
+$|w(n)-1|\le 1$ and $|\chi(n)^k|\le 1$, the series $\sum_{n=0}^\infty a(n)f(n)$
+converges absolutely by comparison with $\sum_{n\ge 1} n^{-k\Ree s}$.  By
+\eqref{eq:char-power-rpow} with $\eps = \tfrac{1}{2}k\Ree s > 0$, the boundary term in
+\eqref{eq:finite-abel} satisfies
+$|A_{w,\chi,k}(M) M^{-ks}| \le C 2^\eps M^{-\eps} \to 0$ as $M\to\infty$.  Letting
+$M\to\infty$ in \eqref{eq:finite-abel} yields \eqref{eq:F-eq-prime-sum}.
+\end{proof}
+
+\begin{theorem}[Holomorphicity of $H_\chi$ on $\Ree s > 0$]\label{thm:H-holomorphic}
+Under \eqref{eq:char-power-rpow}, for every $q\ge 1$ and every Dirichlet character
+$\chi\pmod q$, the series $H_\chi(s) = \sum_{k=1}^\infty \frac{1}{k} F_{w,\chi,k}(s)$
+converges locally uniformly on $\{s\in\C : \Ree s > 0\}$, and $H_\chi$ is holomorphic
+throughout $\{s\in\C : \Ree s > 0\}$.
+\end{theorem}
+
+\begin{proof}
+Fix $s_0\in\C$ with $\Ree s_0 > 0$, set $\sigma_0 := \Ree s_0 / 2 > 0$, and put
+$k_0 := \lceil 2/\sigma_0\rceil + 1$, so $k_0\sigma_0 \ge 2$.  For every
+$s\in B(s_0,\sigma_0)$ we have $\Ree s > \sigma_0$, and hence for every $k\ge k_0$,
+\[
+  k\,\Ree s \ge k_0\sigma_0 + (k - k_0)\sigma_0 \ge 2 + (k - k_0)\sigma_0 > 1.
+\]
+By Proposition~\ref{prop:F-holomorphic}(b), for every $k\ge k_0$ and every
+$s\in B(s_0,\sigma_0)$,
+\begin{align*}
+  \left|\frac{1}{k} F_{w,\chi,k}(s)\right|
+  &\le \sum_{p\in\PP} p^{-k\Ree s}
+   \le \sum_{p\in\PP} p^{-2 - (k-k_0)\sigma_0}
+   \le \Bigl(\sum_{n=1}^\infty n^{-2}\Bigr) \bigl(2^{-\sigma_0}\bigr)^{k-k_0},
+\end{align*}
+since every prime satisfies $p\ge 2$.  Because $0 < 2^{-\sigma_0} < 1$, the majorant is
+summable over $k\ge k_0$.  Every term $\frac{1}{k} F_{w,\chi,k}$ ($k\ge 1$) is
+holomorphic on $B(s_0,\sigma_0)$ by Proposition~\ref{prop:F-holomorphic}(a).  By the
+Weierstrass $M$-test (applied eventually for $k\ge k_0$), the partial sums converge
+uniformly on $B(s_0,\sigma_0)$, so $H_\chi$ is holomorphic on $B(s_0,\sigma_0)$, and
+hence at $s_0$.
+\end{proof}
+
+\begin{theorem}[Euler product identity and exact zero/pole preservation]\label{thm:euler-product}
+Assume $w\colon\N\to\{0,1,2\}$ satisfies \eqref{eq:char-power-rpow}.  Fix $q\ge 1$ and a
+Dirichlet character $\chi\pmod q$, and define
+$L_w(s,\chi) := L(s,\chi)\exp(H_\chi(s))$.
+\begin{enumerate}
+\item[(a)] For every $s\in\C$ with $\Ree s > 1$, the infinite Euler product converges to
+$L_w(s,\chi)$:
+\[
+  \prod_{p\in\PP} \bigl(1 - \chi(p)p^{-s}\bigr)^{-w(p)} = L_w(s,\chi).
+\]
+In particular, when $q=1$ ($\chi=1$), $\prod_{p\in\PP}(1-p^{-s})^{-w(p)} = \zeta(s)\exp(H_1(s))$.
+\item[(b)] For every $s\in\C$ with $\Ree s > 0$, we have
+$L_w(s,\chi)=0 \iff L(s,\chi)=0$ and
+$\ord_s L_w(\cdot,\chi) = \ord_s L(\cdot,\chi)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Suppose $\Ree s > 1$.  For every prime $p\in\PP$, we have
+$|\chi(p)p^{-s}| \le p^{-\Ree s} \le 2^{-\Ree s} < \tfrac{1}{2}$, so the double series
+$\sum_{k\ge 1}\sum_{p\in\PP} \frac{1}{k}(w(p)-1)\chi(p)^k p^{-ks}$ converges
+absolutely:
+\[
+  \sum_{p\in\PP}\sum_{k=1}^\infty \frac{p^{-k\Ree s}}{k}
+  \le \sum_{p\in\PP} \frac{p^{-\Ree s}}{1 - p^{-\Ree s}}
+  \le 2\sum_{p\in\PP} p^{-\Ree s} < \infty.
+\]
+Interchanging the order of summation via Fubini's theorem, applying
+Proposition~\ref{prop:F-holomorphic}(b) on the $k$-outer side, and summing the
+Taylor series $\sum_{k=1}^\infty z^k/k = -\log(1-z)$ (for $|z|<1$) on the $p$-outer
+side gives
+\[
+  H_\chi(s)
+  = \sum_{p\in\PP} \bigl(w(p)-1\bigr)\,\bigl(-\log\bigl(1-\chi(p)p^{-s}\bigr)\bigr).
+\]
+Adding the standard convergent prime-logarithm sum
+$\sum_{p\in\PP} -\log(1-\chi(p)p^{-s})$ (whose exponential equals $L(s,\chi)$ on
+$\Ree s > 1$) yields
+\[
+  \sum_{p\in\PP} w(p)\,\bigl(-\log\bigl(1-\chi(p)p^{-s}\bigr)\bigr)
+  = \Bigl(\sum_{p\in\PP} -\log\bigl(1-\chi(p)p^{-s}\bigr)\Bigr) + H_\chi(s).
+\]
+Exponentiating term-by-term (using continuity of $\exp$ on convergent series) produces
+the convergent infinite product
+\[
+  \prod_{p\in\PP} \exp\Bigl(-w(p)\log\bigl(1-\chi(p)p^{-s}\bigr)\Bigr)
+  = \prod_{p\in\PP} \bigl(1-\chi(p)p^{-s}\bigr)^{-w(p)}
+  = L(s,\chi)\exp\bigl(H_\chi(s)\bigr) = L_w(s,\chi),
+\]
+proving~(a).
+
+For~(b), since $\exp(H_\chi(s))\neq 0$ for all $s$, the equivalence
+$L_w(s,\chi)=0\iff L(s,\chi)=0$ is immediate.  By Theorem~\ref{thm:H-holomorphic},
+the function $z\mapsto\exp(H_\chi(z))$ is holomorphic---hence complex-analytic---and
+nonvanishing throughout the open half-plane $\{z\in\C : \Ree z > 0\}$.  Multiplying a
+meromorphic function by a nonvanishing analytic factor at~$s$ preserves its meromorphic
+order at~$s$, giving $\ord_s L_w(\cdot,\chi) = \ord_s L(\cdot,\chi)$.
+\end{proof}
+
+\begin{remark}[Untwisted vs.\ twisted Euler products]\label{rem:untwisted-vs-twisted}
+For the untwisted Riemann zeta function alone ($\chi=1$), the conclusion of
+Theorem~\ref{thm:euler-product} holds for \emph{any} choice of twin-edge signs
+$\eps_p\in\{-1,1\}$: on each twin edge $(p,p+2)$, the paired difference
+\[
+  \bigl|\log(1-p^{-s})^{-1} - \log(1-(p+2)^{-s})^{-1}\bigr|
+  = O_K\bigl(p^{-1-\inf_K\Ree s}\bigr)
+\]
+is already absolutely summable on every compact subset $K\subset\{\Ree s > 0\}$,
+regardless of the sign $\eps_p$.  By contrast, for a nonprincipal Dirichlet character
+$\chi\pmod q$, the values $\chi(p)$ and $\chi(p+2)$ do not cancel on a single twin
+edge, so the simultaneous online prefix balancing of Section~\ref{sec:balancing} is
+genuinely essential for preserving all twists $L(s,\chi)$ together.
+\end{remark}
+
+%% ============================================================================
+\section{Protecting All Non-Gap-2 Affine Constellations Against All Block Flips}\label{sec:constellations}
+%% ============================================================================
+
+We now show how to choose a single deterministic sequence of initial coins
+$\eta_*\colon\N\to\{0,1\}$ \emph{before} applying Proposition~\ref{prop:linear-tests}
+so that Property~(4) of Theorem~\ref{thm:main} holds simultaneously for every valid
+affine system, rational box, countable tuple weight, and \emph{every} subsequent choice
+of dyadic block flips $\delta$.
+
+\subsection{McDiarmid's bounded-differences inequality}
+
+For $N\in\N$ and $f\colon\{0,1\}^N\to\R$, write
+$\E_N[f] := 2^{-N}\sum_{\sigma\in\{0,1\}^N} f(\sigma)$ for the uniform expectation
+over the Boolean cube $\{0,1\}^N$, and let $\mu := \bigotimes_{n\in\N}\mathrm{Bernoulli}(1/2)$
+denote the infinite fair Rademacher product probability measure on $\{0,1\}^\N$.
+
+\begin{theorem}[McDiarmid's bounded-differences inequality~\cite{McDiarmid1989}]\label{thm:mcdiarmid}
+Let $N\in\N$, $f\colon\{0,1\}^N\to\R$, and $c_0,\dots,c_{N-1}\ge 0$ satisfy
+\[
+  \bigl|f(\sigma) - f(\sigma^{(i\leftarrow b)})\bigr| \le c_i
+  \qquad (\forall\,\sigma\in\{0,1\}^N,\; \forall\,0\le i < N,\; \forall\,b\in\{0,1\}),
+\]
+where $\sigma^{(i\leftarrow b)}$ agrees with $\sigma$ except that coordinate $i$ is set
+to~$b$.  Let $V>0$ satisfy $\sum_{i=0}^{N-1} c_i^2 \le V$.  Then for every $\lambda\ge 0$,
+\begin{equation}\label{eq:mcdiarmid}
+  \frac{\#\{\sigma\in\{0,1\}^N : |f(\sigma) - \E_N[f]| \ge \lambda\}}{2^N}
+  \le 2\exp\!\left(-\frac{2\lambda^2}{V}\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We first prove by induction on $N$ that for all $t\in\R$,
+\begin{equation}\label{eq:mgf-bound}
+  \E_N\bigl[\exp\bigl(t(f - \E_N[f])\bigr)\bigr]
+  \le \exp\!\left(\frac{t^2}{8}\sum_{i=0}^{N-1} c_i^2\right).
+\end{equation}
+The base case $N=0$ is trivial.  For $N+1$, condition on the tail coordinates
+$\tau\in\{0,1\}^N$, writing $g(\tau) := \tfrac{1}{2}(f(0,\tau)+f(1,\tau))$ and
+$d(\tau) := \tfrac{1}{2}(f(1,\tau)-f(0,\tau))$.  Notice that $\E_{N+1}[f] = \E_N[g]$,
+$|d(\tau)|\le c_0/2$, and $g$ obeys the bounded-differences hypothesis with constants
+$c_1,\dots,c_N$.  For every real $u$, the elementary inequality $\cosh u \le e^{u^2/2}$ holds:
+by evenness we may assume $u\ge 0$; since $(x\cosh x - \sinh x)' = x\sinh x \ge 0$
+on $[0,\infty)$, we have $\sinh x \le x\cosh x$ for $x\ge 0$, so
+$\frac{d}{dx}\bigl(e^{-x^2/2}\cosh x\bigr) = e^{-x^2/2}(\sinh x - x\cosh x) \le 0$
+on $[0,\infty)$, whence $e^{-u^2/2}\cosh u \le 1$.  Applying this to $u = t\,d(\tau)$ gives
+\[
+  \frac{e^{t(f(0,\tau)-g(\tau))} + e^{t(f(1,\tau)-g(\tau))}}{2}
+  = \cosh\bigl(t\,d(\tau)\bigr)
+  \le \exp\!\left(\frac{t^2 d(\tau)^2}{2}\right)
+  \le \exp\!\left(\frac{t^2 c_0^2}{8}\right).
+\]
+Averaging over $\tau\in\{0,1\}^N$ and applying the induction hypothesis to $g$ yields
+\eqref{eq:mgf-bound}.
+
+For the upper tail $\Prb(f - \E_N[f] \ge \lambda)$, Markov's inequality with
+$t := 4\lambda/V \ge 0$ gives
+\[
+  2^{-N}\#\{\sigma : f(\sigma)-\E_N[f]\ge\lambda\}
+  \le e^{-t\lambda}\E_N\bigl[e^{t(f-\E_N[f])}\bigr]
+  \le \exp\!\left(\frac{t^2 V}{8} - t\lambda\right)
+  = \exp\!\left(-\frac{2\lambda^2}{V}\right).
+\]
+Applying the same estimate to $-f$ and summing yields \eqref{eq:mcdiarmid}.
+\end{proof}
+
+We also record the elementary product-expectation fact: if $g_1,\dots,g_k\colon\{0,1\}\to\R$
+read pairwise distinct coordinates $i_1,\dots,i_k\in\{0,\dots,N-1\}$, then
+\begin{equation}\label{eq:prod-distinct-coords}
+  \E_N\Bigl[\prod_{j=1}^k g_j(\sigma_{i_j})\Bigr]
+  = \prod_{j=1}^k \frac{g_j(0)+g_j(1)}{2}.
+\end{equation}
+
+\subsection{Affine zero bounds and exact expectation on good tuples}
+
+\begin{lemma}[Integer zeros of an affine form]\label{lem:affine-zeros}
+Let $d\ge 1$ and $X\in\N$.  If $L\colon\Z^d\to\Z$ is an integer affine form that is not
+identically zero (i.e.\ either $L$ is nonconstant or its constant term is nonzero), then
+\[
+  \#\bigl\{\mathbf n\in\{1,\dots,X\}^d : L(\mathbf n) = 0\bigr\} \le X^{d-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+If $L$ is constant with nonzero constant term, the set of solutions is empty.
+Otherwise, choose a coordinate $r_0\in\{1,\dots,d\}$ whose coefficient $a_{r_0}$ is
+nonzero.  Projecting $\mathbf n\in\{1,\dots,X\}^d$ onto the remaining $d-1$ coordinates
+$(n_r)_{r\neq r_0}\in\{1,\dots,X\}^{d-1}$ is injective on the solution set $L(\mathbf n)=0$,
+because the remaining coordinates uniquely determine $a_{r_0} n_{r_0}$ and hence
+$n_{r_0}$.  Thus the cardinality is at most $X^{d-1}$.
+\end{proof}
+
+Fix a gap-2-free system $\cS=(L_1,\dots,L_k)$ on $\Z^d$ ($d\ge 1$) and rational box
+scales $0<c<C$.  Call a tuple $\mathbf n\in\cD_X(\cS;c,C)$ \emph{bad} if there exist
+$1\le i\neq j\le k$ such that $L_i(\mathbf n) - L_j(\mathbf n)\in\{0,2,-2\}$, and
+\emph{good} otherwise.  By Definition~\ref{def:gap-two-free} and
+Lemma~\ref{lem:affine-zeros}:
+\begin{itemize}
+\item For each ordered pair $i\neq j$ and each $a\in\{0,2,-2\}$, the affine form
+$L_i - L_j - a$ is not identically zero, so at most $3 k^2 X^{d-1}$ tuples in
+$\cD_X(\cS;c,C)$ are bad.
+\item For any fixed $p\in\N$, each form $L_i$ is nonconstant, so the equations
+$L_i(\mathbf n)=p$ and $L_i(\mathbf n)=p+2$ together hold for at most $2 k X^{d-1}$
+tuples $\mathbf n\in\cD_X(\cS;c,C)$.
+\end{itemize}
+
+\begin{proposition}[Expectation discrepancy and bounded differences]\label{prop:expectation}
+Let $d\ge 1$, let $\cS=(L_1,\dots,L_k)$ be a gap-2-free system on $\Z^d$, let
+$0<c<C$ be rational, let $g\colon\Z^d\to\C$ satisfy $|g(\mathbf n)|\le G$ ($G\ge 1$),
+and suppose $X\ge 1$ satisfies $cX\ge 16$.  Set $N_X := \lceil CX\rceil + 3$.  For any
+fixed block-flip assignment $\delta$ with $\delta_{m,b}\in\{-1,1\}$, view
+$F_\delta(\sigma) := \Sigma_{w_{\eps_{\delta,\sigma}}}(\cS;c,C;g;X)$ as a function of
+$\sigma\in\{0,1\}^{N_X}$ (extended arbitrarily beyond $N_X$).  Then:
+\begin{enumerate}
+\item[(a)] For every good tuple $\mathbf n\in\cD_X(\cS;c,C)$,
+\[
+  \E_{N_X}\!\left[\prod_{i=1}^k w_{\eps_{\delta,\sigma}}\bigl(L_i(\mathbf n)\bigr)\right]
+  = \prod_{i=1}^k \one_{\PP}\bigl(L_i(\mathbf n)\bigr),
+\]
+and consequently the complex expectation $\E_{N_X}[F_\delta]$ satisfies
+\begin{equation}\label{eq:exp-discrepancy}
+  \bigl|\E_{N_X}[F_\delta] - \Sigma_{\PP}(\cS;c,C;g;X)\bigr|
+  \le 3 k^2 2^k G\, X^{d-1}.
+\end{equation}
+\item[(b)] For every $\sigma\in\{0,1\}^{N_X}$, every $0\le p < N_X$, and every
+$b\in\{0,1\}$,
+\begin{equation}\label{eq:bounded-diff}
+  \bigl|F_\delta(\sigma) - F_\delta(\sigma^{(p\leftarrow b)})\bigr|
+  \le \begin{cases}
+    2 k\, 2^k G\, X^{d-1} & \text{if } p\in\mathcal T_{>7} \text{ and } p\le \lceil CX\rceil,\\
+    0 & \text{otherwise.}
+  \end{cases}
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $cX\ge 16$, every tuple $\mathbf n\in\cD_X(\cS;c,C)$ has
+$16 \le L_i(\mathbf n) \le \lceil CX\rceil < N_X$ for all $i$.  Thus $L_i(\mathbf n)\neq 5$,
+and $w_{\eps_{\delta,\sigma}}(L_i(\mathbf n))$ depends on $\sigma$ if and only if
+$q_i := L_i(\mathbf n)$ satisfies $q_i\in\mathcal T_{>7}$ (reading coordinate $q_i$) or
+$q_i-2\in\mathcal T_{>7}$ (reading coordinate $q_i-2$); otherwise it is constant and
+equals $\one_{\PP}(q_i)$.  For a good tuple $\mathbf n$, the values $q_i$ are pairwise
+distinct and never differ by $\pm 2$, so the coin indices read by all variable factors
+$i\in V$ are pairwise distinct elements of $\{0,\dots,N_X-1\}$.  Factoring out the
+constant coordinates $i\notin V$ and applying \eqref{eq:prod-distinct-coords} to $V$,
+each variable factor averages to $\tfrac{1}{2}\bigl((1\pm\delta)+(1\mp\delta)\bigr)=1
+= \one_{\PP}(q_i)$, proving the exact good-tuple identity.
+
+On each of the at most $3 k^2 X^{d-1}$ bad tuples, both $\E_{N_X}[\prod w]$ and
+$\prod \one_{\PP}$ lie in $[0,2^k]$, so their difference has modulus at most $2^k$,
+giving \eqref{eq:exp-discrepancy}.
+
+For~(b), changing coordinate $\sigma_p$ alters $w_{\eps_{\delta,\sigma}}(q)$ for
+$q\ge 16$ only when $p\in\mathcal T_{>7}$ and $q\in\{p,p+2\}$ (hence necessarily
+$p\le \lceil CX\rceil$).  By the second consequence of Lemma~\ref{lem:affine-zeros}, at
+most $2 k X^{d-1}$ tuples $\mathbf n\in\cD_X(\cS;c,C)$ are affected, and each affected
+tuple changes by at most $G\cdot 2^k$, yielding \eqref{eq:bounded-diff}.
+\end{proof}
+
+\subsection{Active blocks, union bound, and universal initial coins}
+
+For rational scales $0<c<C$ and $X\ge 1$ with $cX\ge 16$, every large twin start $p$
+affecting $\cD_X(\cS;c,C)$ satisfies $\lfloor cX\rfloor - 2 \le p \le \lceil CX\rceil$,
+so its dyad $m=\lfloor\log_2 p\rfloor$ lies in $[m_{\mathrm{lo}}, m_{\mathrm{hi}}]$,
+where
+\[
+  m_{\mathrm{lo}} := \bigl\lfloor\log_2(\lfloor cX\rfloor - 2)\bigr\rfloor,
+  \qquad
+  m_{\mathrm{hi}} := \bigl\lfloor\log_2(\lceil CX\rceil)\bigr\rfloor.
+\]
+Let $\cB_X := \{(m,b) : m_{\mathrm{lo}}\le m\le m_{\mathrm{hi}},\; 0\le b < B_m\}$ be
+the set of \emph{active blocks}, and put $h_{\mathrm{lo}} := h_{m_{\mathrm{lo}}}$.
+Since $h_m\ge h_{\mathrm{lo}}$ for $m\ge m_{\mathrm{lo}}$ and
+$B_m\le 2^m/h_m + 1$, the number of active blocks obeys
+\begin{equation}\label{eq:active-blocks-bound}
+  |\cB_X|
+  = \sum_{m=m_{\mathrm{lo}}}^{m_{\mathrm{hi}}} B_m
+  \le \frac{1}{h_{\mathrm{lo}}}\sum_{m=0}^{m_{\mathrm{hi}}} 2^m + (m_{\mathrm{hi}}+1)
+  \le \frac{2(C+1)X}{h_{\mathrm{lo}}} + m_{\mathrm{hi}} + 1.
+\end{equation}
+On $\cD_X(\cS;c,C)$, the weighted sum $\Sigma_{w_{\eps_{\delta,\eta}}}(\cS;c,C;g;X)$
+depends on $\delta$ solely through its restriction $\beta\in\{-1,1\}^{\cB_X}$, and on
+$\eta$ solely through its restriction to $\{0,\dots,N_X-1\}$.
+
+Set the McDiarmid deviation threshold
+\[
+  \lambda_X := \frac{X^d}{h_{\mathrm{lo}}^{1/4}},
+\]
+and define the scale-$X$ bad coin event
+\[
+  \mathcal E_X(\cS,c,C,g) :=
+  \bigcup_{\beta\in\{-1,1\}^{\cB_X}}
+  \Bigl\{\eta\in\{0,1\}^\N :
+    \bigl|\Ree(F_\beta(\eta)-\E_{N_X}[F_\beta])\bigr|\ge\lambda_X
+    \ \text{or}\
+    \bigl|\Imm(F_\beta(\eta)-\E_{N_X}[F_\beta])\bigr|\ge\lambda_X
+  \Bigr\}.
+\]
+
+\begin{proposition}[Single-scale union bound and summability]\label{prop:union-bound}
+Let $d\ge 1$, let $\cS=(L_1,\dots,L_k)$ be gap-2-free on $\Z^d$, let $0<c<C$ be
+rational, and let $|g(\mathbf n)|\le G$ ($G\ge 1$).  Set
+$K_1 := (C+2)\bigl(2(k+1)2^k G\bigr)^2 > 0$.
+\begin{enumerate}
+\item[(a)] For every $X\ge 1$ with $cX\ge 16$,
+\begin{equation}\label{eq:union-bound}
+  \mu\bigl(\mathcal E_X(\cS,c,C,g)\bigr)
+  \le 4\exp\!\left(|\cB_X|\log 2 - \frac{2}{K_1}\cdot\frac{X}{\sqrt{h_{\mathrm{lo}}}}\right).
+\end{equation}
+\item[(b)] There exists $X_2 = X_2(\cS,c,C,G) \ge 16$ such that for all $X\ge X_2$,
+\[
+  cX\ge 16,
+  \qquad
+  h_{\mathrm{lo}} \ge \exp\bigl(\sqrt{\log X} - 1\bigr),
+  \qquad
+  \mu\bigl(\mathcal E_X(\cS,c,C,g)\bigr) \le \frac{4}{X^2}.
+\]
+In particular, $\sum_{X=1}^\infty \mu(\mathcal E_X(\cS,c,C,g)) < \infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), fix $\beta\in\{-1,1\}^{\cB_X}$.  By Proposition~\ref{prop:expectation}(b),
+both $\Ree F_\beta$ and $\Imm F_\beta$ satisfy the bounded-differences hypothesis with
+at most $\lceil CX\rceil + 1 \le (C+2)X$ nonzero coordinates, each of size
+$\le 2k\,2^k G X^{d-1}$.  Hence the sum of squared differences is at most
+$V_X := K_1 X^{2d-1}$, giving
+\[
+  \frac{2\lambda_X^2}{V_X}
+  = \frac{2 X^{2d} / \sqrt{h_{\mathrm{lo}}}}{K_1 X^{2d-1}}
+  = \frac{2}{K_1}\cdot\frac{X}{\sqrt{h_{\mathrm{lo}}}}.
+\]
+Applying Theorem~\ref{thm:mcdiarmid} separately to $\Ree F_\beta$ and $\Imm F_\beta$
+yields failure probability at most $4\exp(-2\lambda_X^2/V_X)$ for each fixed $\beta$.
+Summing over all $2^{|\cB_X|}$ choices of $\beta$ gives \eqref{eq:union-bound}.
+
+For~(b), once $cX\ge 16$ we have $\frac{c}{8}X \le 2^{m_{\mathrm{lo}}} \le cX$.
+Setting $a := \max(1, \log(8/c))$ and requiring $\log X \ge 4a^2 + 1$, we obtain
+\[
+  \sqrt{\log(2^{m_{\mathrm{lo}}})}
+  \ge \sqrt{\log X - a}
+  \ge \sqrt{\log X} - 1,
+\]
+because $(\sqrt{\log X}-1)^2 = \log X - 2\sqrt{\log X} + 1 \le \log X - a$ when
+$\sqrt{\log X}\ge 2a$.  Thus $h_{\mathrm{lo}}\ge \exp(\sqrt{\log X}-1)\to\infty$.
+On the upper side, using $\sqrt u \le \frac{1}{4}u + 1$ for $u=\log(cX)\ge 0$ gives
+$h_{\mathrm{lo}} \le 2 e (cX)^{1/4} \le X^{1/2}$ once $X \ge (2e(c+1))^4$, whence
+$X/\sqrt{h_{\mathrm{lo}}} \ge X^{3/4}$.
+
+Now compare both terms of $|\cB_X|\log 2$ in \eqref{eq:active-blocks-bound} with
+$\frac{1}{K_1}\cdot\frac{X}{\sqrt{h_{\mathrm{lo}}}}$:
+\begin{itemize}
+\item Once $\sqrt{h_{\mathrm{lo}}} \ge 4 K_1 (C+1)\log 2$, we have
+$\frac{2(C+1)X\log 2}{h_{\mathrm{lo}}} \le \frac{1}{K_1}\cdot\frac{X}{\sqrt{h_{\mathrm{lo}}}}$.
+\item Since $(m_{\mathrm{hi}}+1)\log 2 + 2\log X \le \log((C+1)X) + \log 2 + 2\log X
+\le 16(C+2)X^{1/4}$, once $X^{1/2} \ge 16 K_1 (C+2) + 16$ we have
+$(m_{\mathrm{hi}}+1)\log 2 + 2\log X \le \frac{1}{K_1} X^{3/4}
+\le \frac{1}{K_1}\cdot\frac{X}{\sqrt{h_{\mathrm{lo}}}}$.
+\end{itemize}
+Adding the two inequalities shows that for all sufficiently large $X\ge X_2$, the
+exponent in \eqref{eq:union-bound} is at most $-2\log X$, so
+$\mu(\mathcal E_X(\cS,c,C,g)) \le 4 X^{-2}$.
+\end{proof}
+
+\begin{theorem}[Universal initial coins and proof of Theorem~\ref{thm:main}]\label{thm:universal-coins}
+For any bounded countable tuple-weight family $\mathcal G = (g_{d,m})_{d,m\ge 0}$,
+there exists a single deterministic coin sequence $\eta_*\in\{0,1\}^\N$ such that, for
+every $d\ge 1$, every $k\ge 0$, every gap-2-free system $\cS=(L_1,\dots,L_k)$ on
+$\Z^d$, every rational $0<c<C$, and every $g\in\{\mathbf 1\}\cup\{g_{d,m}\}$, there
+exists $K>0$ such that for \emph{every} block-flip assignment $\delta$ in $\{-1,1\}$
+and every $X\ge 1$,
+\begin{equation}\label{eq:universal-constellations}
+  \bigl|\Sigma_{w_{\eps_{\delta,\eta_*}}}(\cS;c,C;g;X) - \Sigma_{\PP}(\cS;c,C;g;X)\bigr|
+  \le K\,X^d\exp\!\Bigl(-\tfrac{1}{4}\sqrt{\log X}\Bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Augment $\mathcal G$ by prepending $g_{d,0}:=\mathbf 1$ for every $d$.  The collection
+of all valid configurations $(\,d, k, \cS, c, C, m\,)$ (with $d\ge 1$, $k\ge 0$, $\cS$
+gap-2-free on $\Z^d$, $c,C\in\Q$ with $0<c<C$, $m\in\N$) embeds injectively into a
+countable set of finite tuples over $\Z$, $\Q$, and $\N$, so we may enumerate it as
+$(\mathrm{cfg}_r)_{r\ge 0}$.  For each $r\ge 0$, Proposition~\ref{prop:union-bound}(b)
+gives a threshold $X_0(r)\ge 16$ such that $c_r X\ge 16$ and
+$h_{\mathrm{lo}}(c_r,X)\ge\exp(\sqrt{\log X}-1)$ for all $X\ge X_0(r)$, and
+\[
+  \sum_{X=X_0(r)}^\infty \mu\bigl(\mathcal E_X(\mathrm{cfg}_r)\bigr)
+  < 2^{-(r+2)}.
+\]
+Summing over all $r\ge 0$ by countable subadditivity yields
+\[
+  \mu\!\left(\bigcup_{r=0}^\infty \bigcup_{X=X_0(r)}^\infty \mathcal E_X(\mathrm{cfg}_r)\right)
+  \le \sum_{r=0}^\infty 2^{-(r+2)} = \frac{1}{2} < 1.
+\]
+Since $\mu(\{0,1\}^\N)=1$, the complement of this countable union is nonempty; choose
+any $\eta_*\in\{0,1\}^\N$ outside all events $\mathcal E_X(\mathrm{cfg}_r)$ ($r\ge 0$,
+$X\ge X_0(r)$).
+
+Fix any configuration $\mathrm{cfg}_r = (d,k,\cS,c,C,m)$ with weight bound $G\ge 1$,
+and fix any block-flip assignment $\delta$ in $\{-1,1\}$.  For $X\ge X_0(r)$,
+$\eta_*\notin\mathcal E_X(\mathrm{cfg}_r)$ implies that the real and imaginary
+deviations from $\E_{N_X}[F_\beta]$ are each strictly less than $\lambda_X$.  Together
+with Proposition~\ref{prop:expectation}(a), the lower bound
+$h_{\mathrm{lo}}\ge\exp(\sqrt{\log X}-1)$ (which gives
+$\lambda_X \le e^{1/4} X^d \exp(-\tfrac{1}{4}\sqrt{\log X})$), and the elementary
+inequality $X^{d-1} \le e X^d \exp(-\tfrac{1}{4}\sqrt{\log X})$ (since
+$\tfrac{1}{4}\sqrt{\log X} \le \log X + 1$), we obtain
+\[
+  \bigl|\Sigma_{w_{\eps_{\delta,\eta_*}}}(\cS;c,C;g;X) - \Sigma_{\PP}(\cS;c,C;g;X)\bigr|
+  \le \bigl(2e^{1/4} + 3 k^2 2^k G e\bigr)\,X^d\exp\!\Bigl(-\tfrac{1}{4}\sqrt{\log X}\Bigr).
+\]
+For the finitely many scales $1\le X < X_0(r)$, the trivial bound
+$\le 2^k G X^d$ is absorbed into $K$ by multiplying by
+$\exp\bigl(\tfrac{1}{4}\sqrt{\log X_0(r)}\bigr)$.  This proves
+\eqref{eq:universal-constellations}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+First apply Theorem~\ref{thm:universal-coins} to the tuple-weight family $\mathcal G$
+to obtain universal initial coins $\eta_*\in\{0,1\}^\N$.  Next, form the interleaved
+bounded family $\widetilde b$ combining $b=(b_j)_{j\ge 0}$ with all Dirichlet character
+powers $\chi(n)^k$ ($q\ge 1$, $\chi\pmod q$, $k\ge 1$), and apply
+Proposition~\ref{prop:linear-tests} with initial coins $\eta_*$ to produce the
+balancing block flips $\delta = \delta(\widetilde b, \eta_*)$.  Set
+$w := w_{\eps_{\delta,\eta_*}}$.
+
+Property~(1) holds by Proposition~\ref{prop:prefix-pairing}(a)--(c).  Property~(3) and
+the hypothesis \eqref{eq:char-power-rpow} hold by Corollary~\ref{cor:linear-rpow}.
+Property~(2) follows from Theorems~\ref{thm:H-holomorphic} and~\ref{thm:euler-product}.
+The super-logarithmic bound \eqref{eq:constellations-exp} in Property~(4) follows
+immediately from Theorem~\ref{thm:universal-coins} applied to this specific~$\delta$.
+Finally, \eqref{eq:constellations-log} follows from \eqref{eq:constellations-exp} via
+the elementary inequality
+\begin{equation}\label{eq:exp-sqrt-vs-log}
+  \exp\!\Bigl(-\tfrac{1}{4}\sqrt{u}\Bigr) \le \frac{(64 A^2)^A}{u^A}
+  \qquad (\forall\,A>0,\;\forall\,u>0),
+\end{equation}
+proved by writing $t := \sqrt{u}/(8A) > 0$, so $u = 64 A^2 t^2$, and using
+$\log t \le t$ to get $A\log u = A\log(64 A^2) + 2A\log t \le A\log(64 A^2) + \tfrac{1}{4}\sqrt{u}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:prime-gaps}]
+Fix $h\ge 1$ with $h\neq 2$, and $A>0$.  The 1-dimensional system
+$\cS_h := (L_1(n)=n,\; L_2(n)=n+h)$ is gap-2-free since $h\notin\{0,2,-2\}$.  Apply
+Theorem~\ref{thm:main}(4) (specifically \eqref{eq:constellations-log}) to $\cS_h$ with
+box scales $c=\tfrac{1}{2}$, $C=2$, and weight $g\equiv 1$ to obtain $K_1>0$ such that
+for all $Y\ge 2$,
+\[
+  \bigl|\Sigma_w(\cS_h;\tfrac{1}{2},2;\mathbf 1;Y) - \Sigma_{\PP}(\cS_h;\tfrac{1}{2},2;\mathbf 1;Y)\bigr|
+  \le K_1\,\frac{Y}{(\log Y)^A}.
+\]
+Notice that for every integer $Y\ge\max(h,1)$, a positive integer $n\le Y$ belongs to
+$\cD_Y(\cS_h;\tfrac{1}{2},2)$ if and only if $\lceil Y/2\rceil = \lfloor(Y+1)/2\rfloor \le n \le Y$
+(since $n+h \le Y+h \le 2Y$ automatically).  Define the full-interval error
+\[
+  E(Y) := \sum_{n=1}^Y \bigl(w(n)w(n+h) - \one_{\PP}(n)\one_{\PP}(n+h)\bigr).
+\]
+Each summand lies in $[-1,4]$, so $|E(Y)|\le 4Y$ for all $Y\in\N$.
+
+We claim that for every cutoff integer $M\ge\max(h,2)$ and every $Y\in\N$,
+\begin{equation}\label{eq:dyadic-induction}
+  |E(Y)| \le 4M + 2 K_1\,\frac{Y}{(\log M)^A}.
+\end{equation}
+We proceed by strong induction on $Y$.  If $Y\le M$, then $|E(Y)|\le 4Y\le 4M$, giving
+\eqref{eq:dyadic-induction}.  If $Y > M$, put $Y' := \lfloor (Y-1)/2\rfloor < Y$.  Then
+$\{1,\dots,Y\} = \{1,\dots,Y'\}\sqcup\{\lfloor(Y+1)/2\rfloor,\dots,Y\}$ is a disjoint
+partition, and $Y\ge\max(h,2)$, so $\log Y\ge\log M$ and
+\[
+  |E(Y)|
+  \le |E(Y')| + K_1\,\frac{Y}{(\log Y)^A}
+  \le 4M + 2 K_1\,\frac{Y'}{(\log M)^A} + K_1\,\frac{Y}{(\log M)^A}
+  \le 4M + 2 K_1\,\frac{Y}{(\log M)^A},
+\]
+because $2Y'+Y = 2\lfloor(Y-1)/2\rfloor + Y \le (Y-1) + Y < 2Y$.
+
+Now set $C_{\log} := (4A)^A$.  Since $\log(X^{1/(4A)}) \le X^{1/(4A)}$, we have
+$(\log X)^A \le C_{\log} X^{1/4}$ for all $X\ge 2$.  Hence for all sufficiently large
+$X\ge X_0$, the integer $M := \lfloor X/(\log X)^A\rfloor$ satisfies
+$M \ge \max(h,2)$ and $M \ge X^{1/2}$, so $\log M \ge \tfrac{1}{2}\log X$.  Plugging
+this $M$ into \eqref{eq:dyadic-induction} at $Y=X$ yields
+\[
+  |E(X)|
+  \le 4\,\frac{X}{(\log X)^A} + 2 K_1\cdot 2^A\,\frac{X}{(\log X)^A}
+  = (4 + 2^{A+1} K_1)\,\frac{X}{(\log X)^A}.
+\]
+Absorbing the finitely many $2\le X < X_0$ using $|E(X)|\le 4X \le 4(\log X_0)^A X/(\log X)^A$
+completes the proof of \eqref{eq:prime-gaps-full}.
+\end{proof}
+
+%% ============================================================================
+\section{Boundaries of the Construction}\label{sec:boundaries}
+%% ============================================================================
+
+Theorem~\ref{thm:main} shows that erasing all twin primes on the genuine prime support
+is completely compatible with all Dirichlet $L$-function zero/pole data in $\Ree s > 0$,
+arbitrary countable linear prime tests up to $O(x^\eps)$, and all non-gap-2 affine
+constellations.  It is therefore instructive to pinpoint precisely which structural
+properties of the genuine primes \emph{fail} for $w$ (compare~\cite{TWINS168,TWINS167}):
+
+\begin{enumerate}
+\item \textbf{Functional equations and explicit formulas.}
+  Although $L_w(s,\chi) = L(s,\chi)\exp(H_\chi(s))$ has the exact same zeros and poles
+  as $L(s,\chi)$ in $\Ree s > 0$, the nonvanishing holomorphic factor $\exp(H_\chi(s))$
+  is nonconstant (indeed $H_\chi(s)$ does not vanish identically, since $w(5)=0$ and
+  $w\neq \one_{\PP}$).  Consequently, $L_w(s,\chi)$ does \emph{not} satisfy the
+  classical functional equation relating $s$ to $1-s$, nor do its Dirichlet
+  coefficients obey the standard explicit formula with the same main terms and growth
+  in $\Ree s \le 0$.  In other words, the functional equation and explicit-formula
+  duality carry strictly more arithmetic information than the zero/pole divisor in
+  $\Ree s > 0$.
+
+\item \textbf{Fermat congruences and reflected exponential gcds.}
+  Every odd prime $q$ satisfies Fermat's congruence $q\mid 2^{q-1}-1$ regardless of
+  whether $w(q)$ equals $0$, $1$, or $2$.  In the companion study~\cite{TWINS167}, one
+  considers for odd primes $p>3$ the reflected exponential gcds
+  \[
+    G_+(p) := \gcd(p+2, 2^{p+1}-1), \qquad G_-(p) := \gcd(p-2, 2^{p-1}-1),
+  \]
+  and proves unconditionally via Bombieri--Vinogradov and large-order divisor bounds
+  that for $I=(X,2X]$ and every $A>0$,
+  \[
+    \sum_{p\in I} \log p \log\frac{G_+(p)}{G_-(p)}
+    = \sum_{\substack{p\in I\\ p+2\in\PP}} \log p \log(p+2) + O_A\!\left(\frac{X}{(\log X)^A}\right).
+  \]
+  Even though normalized one-prime tests involving $\log G_\pm(p)$ can be included in
+  the countable linear family $(b_j)$ of Theorem~\ref{thm:main}(3), at a genuine twin
+  pair $(p,p+2)$ the divisibility $p+2 \mid 2^{p+1}-1$ persists even when $w(p+2)=0$.
+  Thus the bilinear agreement between the prime support indicator and the modular
+  exponentiation test $G_+(p)$ breaks under $w$: the true integers lock together the
+  support of $p+2$ and the congruence $2^{p+1}\equiv 1\pmod{p+2}$, whereas reweighting
+  decouples them.
+
+\item \textbf{Comparison with completely multiplicative twin-free countermodels.}
+  Our weighting $w\colon\N\to\{0,1,2\}$ is supported solely on the primes and acts
+  through Euler-factor multiplicities in $L_w(s,\chi)$.  A complementary construction
+  in~\cite{TWINS121} produces a nonnegative \emph{completely multiplicative} function
+  $a\colon\N\to\R_{\ge 0}$ of mean~$1$, bounded on primes, with $a(p)a(p+2)=0$ on all
+  twin pairs, which preserves all off-shift rough pair correlations ($h\neq 0,\pm 2$)
+  in total variation and satisfies Tao's logarithmically averaged two-point Chowla
+  conjecture~\cite{Tao2016} for $a\lambda$ on every nonproportional affine pair
+  (including gap~$2$).  Together, the two constructions map out complementary
+  obstructions: complete multiplicativity plus logarithmic Chowla on the one hand, and
+  all Dirichlet $L$-function zeros/poles plus arbitrary non-gap-2 affine constellations
+  on the other.
+\end{enumerate}
+
+%% ============================================================================
+\section{Formal Verification in Lean 4}\label{sec:formalization}
+%% ============================================================================
+
+Every theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:constellations}
+has been completely formalized and machine-checked in Lean~4 using Mathlib.
+
+\subsection{Toolchain, build, and axiom audit}
+The formalization resides in the \texttt{lean/} directory of this repository and is
+configured against:
+\begin{itemize}
+\item \textbf{Lean toolchain:} \texttt{leanprover/lean4:v4.35.0};
+\item \textbf{Mathlib revision:} \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}
+  (with \texttt{autoImplicit = false});
+\item \textbf{Total size:} 7 modules plus root import file, totaling 5{,}536 lines of
+  Lean~4 code;
+\item \textbf{Completeness and trust base:} zero \texttt{sorry}, zero \texttt{admit},
+  zero custom \texttt{axiom} declarations, zero \texttt{native\_decide}, and zero
+  \texttt{unsafe} / \texttt{implemented\_by} escapes.
+\end{itemize}
+To reproduce the complete build and axiom audit from the \texttt{lean/} directory:
+\begin{verbatim}
+lake build
+lake env lean VerifyAxioms.lean
+\end{verbatim}
+Running \texttt{VerifyAxioms.lean} executes \texttt{\#print axioms} on
+\texttt{TwinFreeLFunctions.exists\_twin\_free\_weighting} and all fourteen supporting
+headline theorems; every single one reports strictly the three standard Lean
+foundational axioms:
+\[
+  \texttt{[propext, Classical.choice, Quot.sound]}.
+\]
+
+\subsection{Paper-to-Lean correspondence}
+
+Table~\ref{tab:lean-map} gives the exact mapping from each statement in this paper to
+its machine-checked declaration in \texttt{lean/TwinFreeLFunctions/}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact correspondence between results in this manuscript and verified Lean~4 declarations.}
+\label{tab:lean-map}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean~4 Module & Declaration Name \\
+\midrule
+Theorem~\ref{thm:main} (Main Theorem) & \texttt{Main.lean} & \texttt{exists\_twin\_free\_weighting} \\
+Theorem~\ref{thm:main} (unweighted / core) & \texttt{Main.lean} & \texttt{exists\_twin\_free\_weighting\_unweighted}, \texttt{\dots\_core} \\
+Corollary~\ref{cor:prime-gaps} (prime gaps $h\neq 2$) & \texttt{Main.lean} & \texttt{prime\_gap\_preservation\_full} \\
+\midrule
+Lemma~\ref{lem:twin-edges} ($p\equiv 5\bmod 6$, disjointness) & \texttt{TwinEdges.lean} & \texttt{IsLargeTwinStart.mod\_six}, \texttt{.ne\_add\_two} \\
+Prop.~\ref{prop:prefix-pairing}(a)--(b) (local properties) & \texttt{TwinEdges.lean} & \texttt{twinFreeWeight\_no\_twins}, \texttt{\_isolated}, \texttt{\_large\_twin\_sum} \\
+Prop.~\ref{prop:prefix-pairing}(c) ($3\nmid p+2$ invariance) & \texttt{TwinEdges.lean} & \texttt{twinFreeWeight\_eq\_one\_of\_not\_prime\_not\_dvd\_three} \\
+Prop.~\ref{prop:prefix-pairing}(d) (prefix pairing, cut edge) & \texttt{TwinEdges.lean} & \texttt{sum\_twinFreeWeight\_sub\_one\_eq}, \texttt{card\_cut\_\dots\_le\_one} \\
+Theorem~\ref{thm:prefix-balancing} (online balancing) & \texttt{PrefixBalancing.lean} & \texttt{online\_prefix\_balancing} \\
+Prop.~\ref{prop:linear-tests} (dyadic prefix bound) & \texttt{LinearTests.lean} & \texttt{linear\_test\_prefix\_bound} \\
+Corollary~\ref{cor:linear-rpow} ($O((N+1)^\eps)$ bound) & \texttt{LinearTests.lean} & \texttt{linear\_test\_rpow\_bound} \\
+\midrule
+Lemma~\ref{lem:cpow-diff} (power diff \& Abel sum) & \texttt{DirichletL.lean} & \texttt{norm\_nat\_cpow\_neg\_sub\_succ\_le}, \texttt{finite\_abel\_summation} \\
+Prop.~\ref{prop:F-holomorphic} ($F_{w,\chi,k}$ holomorphic) & \texttt{DirichletL.lean} & \texttt{differentiableOn\_dirichletPowerSeries}, \texttt{\dots\_eq\_prime\_tsum} \\
+Theorem~\ref{thm:H-holomorphic} ($H_\chi$ holomorphic) & \texttt{DirichletL.lean} & \texttt{differentiableOn\_logRatioSeries} \\
+Theorem~\ref{thm:euler-product}(a) (Euler product, $\zeta$) & \texttt{DirichletL.lean} & \texttt{hasProd\_modifiedLFunction}, \texttt{hasProd\_modifiedRiemannZeta} \\
+Theorem~\ref{thm:euler-product}(b) (zeros \& orders) & \texttt{DirichletL.lean} & \texttt{modifiedLFunction\_eq\_zero\_iff}, \texttt{meromorphicOrderAt\_\dots} \\
+\midrule
+Theorem~\ref{thm:mcdiarmid} (McDiarmid inequality) & \texttt{McDiarmid.lean} & \texttt{mcdiarmid\_fin}, \texttt{rademacherMeasure\_preimage\_fin} \\
+Eq.~\eqref{eq:prod-distinct-coords} (product expectation) & \texttt{McDiarmid.lean} & \texttt{avgFin\_prod\_distinct\_coords} \\
+Lemma~\ref{lem:affine-zeros} (affine zeros $\le X^{d-1}$) & \texttt{AffineConstellations.lean} & \texttt{card\_boxTupleSet\_eval\_eq\_zero\_le}, \texttt{card\_badTuples\_le} \\
+Prop.~\ref{prop:expectation} (good tuples, diff bound) & \texttt{AffineConstellations.lean} & \texttt{avgFin\_goodTuple\_prod\_eq}, \texttt{expectation\_discrepancy\_le} \\
+Prop.~\ref{prop:union-bound} (union bound, $4/X^2$) & \texttt{AffineConstellations.lean} & \texttt{rademacherMeasure\_constellationBadEvent\_le}, \texttt{exists\_tail\_threshold} \\
+Theorem~\ref{thm:universal-coins} (universal coins $\eta_*$) & \texttt{AffineConstellations.lean} & \texttt{exists\_universal\_coins\_for\_constellations} \\
+Eq.~\eqref{eq:exp-sqrt-vs-log} (log-power deduction) & \texttt{AffineConstellations.lean} & \texttt{exp\_neg\_quarter\_sqrt\_le\_div\_rpow}, \texttt{constellation\_error\_\dots} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================================
+\section{AI Usage Disclosure}\label{sec:ai}
+%% ============================================================================
+
+This work was produced with extensive assistance from generative AI systems under the
+direction of the investigator, Zach Conn, who is the responsible human party for the
+repository and manuscript.  Specifically:
+\begin{itemize}
+\item The underlying mathematical construction and proof strategy originated in note
+  \texttt{TWINS-168} of the investigator's exploratory \texttt{gap-two} research
+  notebook, which was developed with AI research agents.
+\item The complete zero-axiom Lean~4 formalization in \texttt{lean/}, including the
+  explicit dyadic bounds, the self-contained McDiarmid and online prefix-balancing
+  libraries, the global Abel-summed holomorphic continuation of $H_\chi(s)$, and the
+  full-interval prime-gap corollary (Corollary~\ref{cor:prime-gaps}), as well as this
+  LaTeX manuscript and repository documentation, were authored by an AI coding agent
+  (Antigravity) at the investigator's request and verified mechanically by the Lean~4
+  kernel.
+\end{itemize}
+While every mathematical theorem in Sections~\ref{sec:intro}--\ref{sec:constellations}
+has been kernel-checked in Lean~4 with only Lean's standard axioms, the natural-language
+prose, historical framing, and Section~\ref{sec:boundaries} commentary have not yet
+been reviewed by an independent human mathematician.  Further details are recorded in
+\texttt{AI\_DISCLOSURE.md}.
+
+%% ============================================================================
+\begin{thebibliography}{9}
+
+\bibitem{BaranyDoerr2006}
+I.~B\'ar\'any and B.~Doerr,
+\emph{Balanced partitions of vector sequences},
+Linear Algebra Appl.\ \textbf{414} (2006), no.~2--3, 464--469.
+
+\bibitem{GrosswaldSchnitzer1978}
+E.~Grosswald and F.~J.~Schnitzer,
+\emph{A class of modified $\zeta$ and $L$-functions},
+Pacific J.\ Math.\ \textbf{74} (1978), no.~2, 357--362.
+
+\bibitem{McDiarmid1989}
+C.~McDiarmid,
+\emph{On the method of bounded differences},
+in \emph{Surveys in Combinatorics, 1989} (J.~Siemons, ed.),
+London Math.\ Soc.\ Lecture Note Ser., vol.~141,
+Cambridge Univ.\ Press, Cambridge, 1989, pp.~148--188.
+
+\bibitem{Tao2016}
+T.~Tao,
+\emph{The logarithmically averaged Chowla and Elliott conjectures for two-point
+correlations},
+Forum Math.\ Pi \textbf{4} (2016), e8, 36~pp.
+
+\bibitem{TWINS121}
+Z.~Conn (investigator),
+\emph{TWINS-121: A completely multiplicative comparison isolating gap two},
+research note in the \texttt{gap-two} notebook, 2026.
+
+\bibitem{TWINS167}
+Z.~Conn (investigator),
+\emph{TWINS-167: A reflected exponential gcd on the same prime},
+research note in the \texttt{gap-two} notebook, 2026.
+
+\bibitem{TWINS168}
+Z.~Conn (investigator),
+\emph{TWINS-168: Erasing gap two while preserving the zeros of every Dirichlet $L$-function},
+research note in the \texttt{gap-two} notebook, 2026.
+
+\end{thebibliography}
+
+\end{document}
