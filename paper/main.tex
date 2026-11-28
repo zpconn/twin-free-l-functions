@@ -9,6 +9,7 @@
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+\usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{microtype}
@@ -197,13 +198,12 @@ $0<c<C$, and an integer $X\ge 1$, define the integer box domain
 For any function $w\colon\N\to\N$ (extended by $w(m)=0$ for $m<0$, though in
 \eqref{eq:affine-box} we always have $L_i(\mathbf n) \ge cX > 0$ for $X\ge 1$) and any
 complex tuple weight $g\colon \Z^d\to\C$, write
-\[
-  \Sigma_w(\cS;c,C;g;X) := \sum_{\mathbf n\in\cD_X(\cS;c,C)}
-    g(\mathbf n)\prod_{i=1}^k w\bigl(L_i(\mathbf n)\bigr),
-  \qquad
-  \Sigma_{\PP}(\cS;c,C;g;X) := \sum_{\mathbf n\in\cD_X(\cS;c,C)}
+\begin{align*}
+  \Sigma_w(\cS;c,C;g;X) &:= \sum_{\mathbf n\in\cD_X(\cS;c,C)}
+    g(\mathbf n)\prod_{i=1}^k w\bigl(L_i(\mathbf n)\bigr), \\
+  \Sigma_{\PP}(\cS;c,C;g;X) &:= \sum_{\mathbf n\in\cD_X(\cS;c,C)}
     g(\mathbf n)\prod_{i=1}^k \one_{\PP}\bigl(L_i(\mathbf n)\bigr),
-\]
+\end{align*}
 where $\one_{\PP}$ denotes the indicator function of the genuine primes $\PP$.
 
 A countable family of functions $b=(b_j)_{j\ge 0}$, $b_j\colon\N\to\C$, is
@@ -380,10 +380,9 @@ $p\equiv q\equiv 5\pmod 6$, we must have $p=q$.
 \end{proof}
 
 \begin{remark}
-Part~(c) of Proposition~\ref{prop:prefix-pairing} reflects an arithmetic observation
-from~\cite{TWINS168}: every prime $p>7$ whose shift $p+2$ is rough (e.g.\ a product of
-two or three primes exceeding $X^{10/57}$ in Chen's theorem, hence coprime to~$3$) is
-necessarily isolated and therefore receives weight $w_\eps(p)=1$ identically.
+Part~(c) of Proposition~\ref{prop:prefix-pairing} shows in particular that every prime
+$p>7$ whose shift $p+2$ is rough (e.g.\ a product of two or three primes coprime to~$3$)
+is necessarily isolated and therefore receives weight $w_\eps(p)=1$ identically.
 \end{remark}
 
 \subsection{Online vector prefix balancing}
@@ -579,7 +578,7 @@ Proposition~\ref{prop:linear-tests} gives the claim.
 \end{proof}
 
 %% ============================================================================
-\section{Preserving All Dirichlet $L$-Function Zeros and Poles in $\Ree s > 0$}\label{sec:dirichlet}
+\section{Preserving All Dirichlet \texorpdfstring{$L$}{L}-Function Zeros and Poles in \texorpdfstring{$\Ree s > 0$}{Re s > 0}}\label{sec:dirichlet}
 %% ============================================================================
 
 For each modulus $q\ge 1$, the group of Dirichlet characters modulo~$q$ is finite, so
@@ -625,12 +624,12 @@ $A(n):=\sum_{i=0}^n a(i)$,
 \end{lemma}
 
 \begin{proof}
-For~(a), define $g(x) := \exp(-z\log x) = x^{-z}$ for $x\in[n,n+1]$.  Then
-$g'(x) = -z x^{-1}\exp(-z\log x)$ satisfies
-$|g'(x)| = |z|\,x^{-\Ree z - 1} \le |z|\,n^{-\Ree z - 1}$ on $[n,n+1]$ because
-$-\Ree z - 1 < 0$.  By the mean-value inequality on the convex interval $[n,n+1]$,
-$|g(n+1)-g(n)| \le |z|\,n^{-\Ree z - 1}$.  Part~(b) follows immediately by induction
-on~$M$, using $A(0)=a(0)=0$.
+For~(a), define $g(x) := \exp(-z\log x) = x^{-z}$ for $x\in[n,n+1]$.  Its derivative
+$g'(x) = -z x^{-1}\exp(-z\log x)$ has modulus
+$|g'(x)| = |z|\,x^{-\Ree z - 1}$, which is at most $|z|\,n^{-\Ree z - 1}$ on
+$[n,n+1]$ because $-\Ree z - 1 < 0$.  By the mean-value inequality on the convex
+interval $[n,n+1]$, $|g(n+1)-g(n)| \le |z|\,n^{-\Ree z - 1}$.  Part~(b) follows
+immediately by induction on~$M$, using $A(0)=a(0)=0$.
 \end{proof}
 
 For each $q\ge 1$, Dirichlet character $\chi\pmod q$, integer $k\ge 1$, and $s\in\C$,
@@ -975,15 +974,15 @@ Set the McDiarmid deviation threshold
   \lambda_X := \frac{X^d}{h_{\mathrm{lo}}^{1/4}},
 \]
 and define the scale-$X$ bad coin event
-\[
+\begin{multline*}
   \mathcal E_X(\cS,c,C,g) :=
   \bigcup_{\beta\in\{-1,1\}^{\cB_X}}
   \Bigl\{\eta\in\{0,1\}^\N :
-    \bigl|\Ree(F_\beta(\eta)-\E_{N_X}[F_\beta])\bigr|\ge\lambda_X
-    \ \text{or}\
-    \bigl|\Imm(F_\beta(\eta)-\E_{N_X}[F_\beta])\bigr|\ge\lambda_X
+    \bigl|\Ree\bigl(F_\beta(\eta)-\E_{N_X}[F_\beta]\bigr)\bigr|\ge\lambda_X \\
+    \text{or}\quad
+    \bigl|\Imm\bigl(F_\beta(\eta)-\E_{N_X}[F_\beta]\bigr)\bigr|\ge\lambda_X
   \Bigr\}.
-\]
+\end{multline*}
 
 \begin{proposition}[Single-scale union bound and summability]\label{prop:union-bound}
 Let $d\ge 1$, let $\cS=(L_1,\dots,L_k)$ be gap-2-free on $\Z^d$, let $0<c<C$ be
@@ -1019,7 +1018,7 @@ $V_X := K_1 X^{2d-1}$, giving
   = \frac{2}{K_1}\cdot\frac{X}{\sqrt{h_{\mathrm{lo}}}}.
 \]
 Applying Theorem~\ref{thm:mcdiarmid} separately to $\Ree F_\beta$ and $\Imm F_\beta$
-yields failure probability at most $4\exp(-2\lambda_X^2/V_X)$ for each fixed $\beta$.
+gives a failure probability at most $4\exp(-2\lambda_X^2/V_X)$ for each fixed~$\beta$.
 Summing over all $2^{|\cB_X|}$ choices of $\beta$ gives \eqref{eq:union-bound}.
 
 For~(b), once $cX\ge 16$ we have $\frac{c}{8}X \le 2^{m_{\mathrm{lo}}} \le cX$.
@@ -1182,61 +1181,165 @@ completes the proof of \eqref{eq:prime-gaps-full}.
 Theorem~\ref{thm:main} shows that erasing all twin primes on the genuine prime support
 is completely compatible with all Dirichlet $L$-function zero/pole data in $\Ree s > 0$,
 arbitrary countable linear prime tests up to $O(x^\eps)$, and all non-gap-2 affine
-constellations.  It is therefore instructive to pinpoint precisely which structural
-properties of the genuine primes \emph{fail} for $w$ (compare~\cite{TWINS168,TWINS167}):
+constellations.  In this section we prove two elementary, machine-checked boundary
+propositions identifying concrete arithmetic features that \emph{do} separate the
+genuine primes from $w$.
 
+\subsection{Non-triviality of the holomorphic factor \texorpdfstring{$\exp(H_\chi)$}{exp(H\_chi)}}
+
+Although the modified function $L_w(s,\chi) = L(s,\chi)\exp(H_\chi(s))$ shares the
+exact same zeros and poles (with multiplicity) as $L(s,\chi)$ in $\Ree s > 0$, the
+holomorphic factor $\exp(H_\chi)$ is genuinely nonconstant and separates $L_w$ from $L$
+along the real axis.
+
+\begin{proposition}[Leading asymptotic and non-triviality of $H_\chi$]\label{prop:logRatio-nontrivial}
+Let $w\colon\N\to\{0,1,2\}$ be any twin-free weighting produced by
+Theorem~\ref{thm:main} (in particular $w(2)=w(3)=1$, $w(5)=0$, and $w$ is
+character-power balanced).  Then:
 \begin{enumerate}
-\item \textbf{Functional equations and explicit formulas.}
-  Although $L_w(s,\chi) = L(s,\chi)\exp(H_\chi(s))$ has the exact same zeros and poles
-  as $L(s,\chi)$ in $\Ree s > 0$, the nonvanishing holomorphic factor $\exp(H_\chi(s))$
-  is nonconstant (indeed $H_\chi(s)$ does not vanish identically, since $w(5)=0$ and
-  $w\neq \one_{\PP}$).  Consequently, $L_w(s,\chi)$ does \emph{not} satisfy the
-  classical functional equation relating $s$ to $1-s$, nor do its Dirichlet
-  coefficients obey the standard explicit formula with the same main terms and growth
-  in $\Ree s \le 0$.  In other words, the functional equation and explicit-formula
-  duality carry strictly more arithmetic information than the zero/pole divisor in
-  $\Ree s > 0$.
-
-\item \textbf{Fermat congruences and reflected exponential gcds.}
-  Every odd prime $q$ satisfies Fermat's congruence $q\mid 2^{q-1}-1$ regardless of
-  whether $w(q)$ equals $0$, $1$, or $2$.  In the companion study~\cite{TWINS167}, one
-  considers for odd primes $p>3$ the reflected exponential gcds
-  \[
-    G_+(p) := \gcd(p+2, 2^{p+1}-1), \qquad G_-(p) := \gcd(p-2, 2^{p-1}-1),
-  \]
-  and proves unconditionally via Bombieri--Vinogradov and large-order divisor bounds
-  that for $I=(X,2X]$ and every $A>0$,
-  \[
-    \sum_{p\in I} \log p \log\frac{G_+(p)}{G_-(p)}
-    = \sum_{\substack{p\in I\\ p+2\in\PP}} \log p \log(p+2) + O_A\!\left(\frac{X}{(\log X)^A}\right).
-  \]
-  Even though normalized one-prime tests involving $\log G_\pm(p)$ can be included in
-  the countable linear family $(b_j)$ of Theorem~\ref{thm:main}(3), at a genuine twin
-  pair $(p,p+2)$ the divisibility $p+2 \mid 2^{p+1}-1$ persists even when $w(p+2)=0$.
-  Thus the bilinear agreement between the prime support indicator and the modular
-  exponentiation test $G_+(p)$ breaks under $w$: the true integers lock together the
-  support of $p+2$ and the congruence $2^{p+1}\equiv 1\pmod{p+2}$, whereas reweighting
-  decouples them.
-
-\item \textbf{Comparison with completely multiplicative twin-free countermodels.}
-  Our weighting $w\colon\N\to\{0,1,2\}$ is supported solely on the primes and acts
-  through Euler-factor multiplicities in $L_w(s,\chi)$.  A complementary construction
-  in~\cite{TWINS121} produces a nonnegative \emph{completely multiplicative} function
-  $a\colon\N\to\R_{\ge 0}$ of mean~$1$, bounded on primes, with $a(p)a(p+2)=0$ on all
-  twin pairs, which preserves all off-shift rough pair correlations ($h\neq 0,\pm 2$)
-  in total variation and satisfies Tao's logarithmically averaged two-point Chowla
-  conjecture~\cite{Tao2016} for $a\lambda$ on every nonproportional affine pair
-  (including gap~$2$).  Together, the two constructions map out complementary
-  obstructions: complete multiplicativity plus logarithmic Chowla on the one hand, and
-  all Dirichlet $L$-function zeros/poles plus arbitrary non-gap-2 affine constellations
-  on the other.
+\item[(a)] For every modulus $q\ge 1$ and every Dirichlet character $\chi\pmod q$,
+\begin{equation}\label{eq:H-leading}
+  \lim_{\sigma\to+\infty} 5^\sigma H_\chi(\sigma) = -\chi(5).
+\end{equation}
+\item[(b)] Whenever $5\nmid q$ (in particular for the Riemann zeta function, $q=1$),
+one has $\chi(5)\neq 0$, and for all sufficiently large real $\sigma > 1$,
+\[
+  H_\chi(\sigma) \neq 0, \qquad
+  \exp\bigl(H_\chi(\sigma)\bigr) \neq 1, \qquad
+  L_w(\sigma,\chi) \neq L(\sigma,\chi).
+\]
+In particular, there exists $s\in\C$ with $\Ree s > 1$ such that
+$L_w(s,1)\neq \zeta(s)$.
 \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For real $\sigma\ge 2$, the double-series identity of Theorem~\ref{thm:euler-product}
+gives
+\[
+  H_\chi(\sigma)
+  = \sum_{p\in\PP} \bigl(w(p)-1\bigr)\bigl(-\log(1-\chi(p)p^{-\sigma})\bigr),
+\]
+where the terms at $p=2$ and $p=3$ vanish because $w(2)=w(3)=1$.  At $p=5$, since
+$w(5)-1=-1$, the summand is $\log(1-\chi(5)5^{-\sigma})$.  Setting
+$z := \chi(5)5^{-\sigma}$, we have $|z|\le 5^{-\sigma}\le \tfrac{1}{2}$ for
+$\sigma\ge 2$, and splitting off the linear term of the Taylor expansion
+$-\log(1-z) = \sum_{m=1}^\infty z^m/m$ gives
+\[
+  |\log(1-z)+z|
+  \le \sum_{m=2}^\infty |z|^m
+  = \frac{|z|^2}{1-|z|}
+  \le 2|z|^2
+  \le 2\cdot 5^{-2\sigma},
+\]
+so $|5^\sigma\log(1-\chi(5)5^{-\sigma}) - (-\chi(5))| \le 2\cdot 5^{-\sigma}$.
+Every remaining prime $p\notin\{2,3,5\}$ satisfies $p\ge 7$, and for $\sigma\ge 2$ we
+have $|-\log(1-\chi(p)p^{-\sigma})|\le \tfrac{3}{2}p^{-\sigma}$ (since
+$|\chi(p)p^{-\sigma}|\le \tfrac{1}{2}$).  Multiplying by $5^\sigma$ yields
+\[
+  5^\sigma \sum_{\substack{p\in\PP\\ p\ge 7}}
+    \bigl|w(p)-1\bigr|\,\bigl|\log(1-\chi(p)p^{-\sigma})\bigr|
+  \le \frac{3}{2}\sum_{p\ge 7} \left(\frac{5}{p}\right)^\sigma
+  \le \frac{3}{2}\cdot 25 \left(\frac{5}{7}\right)^{\sigma-2}
+      \sum_{p\in\PP} \frac{1}{p^2}.
+\]
+Both $2\cdot 5^{-\sigma}$ and $(5/7)^{\sigma-2}$ tend to~$0$ as $\sigma\to+\infty$,
+proving~\eqref{eq:H-leading}.
+
+For part~(b), when $5\nmid q$, the integer $5$ is coprime to~$q$, hence a unit in
+$\Z/q\Z$, so $\chi(5)\neq 0$.  By~\eqref{eq:H-leading}, $5^\sigma H_\chi(\sigma)$ is
+nonzero for all sufficiently large~$\sigma$, so $H_\chi(\sigma)\neq 0$, while also
+$H_\chi(\sigma) = 5^{-\sigma}\cdot 5^\sigma H_\chi(\sigma) \to 0$.  In particular
+$0 < |H_\chi(\sigma)| < 1 < 2\pi$ eventually, which forces
+$\exp(H_\chi(\sigma))\neq 1$ (since $\exp(z)=1$ implies $z\in 2\pi i\Z$).  Finally, for
+$\sigma > 1$ the Euler product representation shows $L(\sigma,\chi) =
+\exp\bigl(\sum_p -\log(1-\chi(p)p^{-\sigma})\bigr)\neq 0$, so
+$L_w(\sigma,\chi) = L(\sigma,\chi)\exp(H_\chi(\sigma)) \neq L(\sigma,\chi)$.
+Specializing to $q=1$ gives $L_w(\sigma,1)\neq \zeta(\sigma)$.
+\end{proof}
+
+\begin{remark}[Functional equations and explicit formulas]
+Proposition~\ref{prop:logRatio-nontrivial} confirms rigorously that the nonvanishing
+holomorphic factor $\exp(H_\chi(s))$ is nonconstant.  Consequently, $L_w(s,\chi)$ does
+not inherit the classical functional equation relating $s$ to $1-s$ or the standard
+explicit formula governing growth in $\Ree s \le 0$: the functional equation and
+explicit-formula duality carry strictly more arithmetic information than the zero/pole
+divisor in $\Ree s > 0$.
+\end{remark}
+
+\subsection{Fermat congruences and reflected base-\texorpdfstring{$2$}{2} exponential gcds}
+
+A second structural barrier is arithmetic rather than analytic: modular exponentiation
+locks together the support of primes and Fermat's congruence, whereas reweighting
+decouples them.  For $n\in\N$, define the forward and reflected base-$2$ exponential
+greatest common divisors
+\begin{equation}\label{eq:fermat-gcds}
+  G_+(n) := \gcd\bigl(n+2,\, 2^{n+1}-1\bigr),
+  \qquad
+  G_-(n) := \gcd\bigl(n-2,\, 2^{n-1}-1\bigr).
+\end{equation}
+
+\begin{proposition}[Reflected exponential gcds and Fermat decoupling]\label{prop:fermat-gcd}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \textbf{Asymmetry on primes:} Every odd prime $q$ satisfies Fermat's
+congruence $q\mid 2^{q-1}-1$.  Consequently, for every integer $n\ge 1$ with $n+2$
+prime one has $G_+(n) = n+2$, whereas for every integer $p>5$ with $p-2$ prime one has
+$G_-(p) = 1$.
+\item[(b)] \textbf{Exact order-reflection law:} Let $q$ be an odd prime and let
+$t_q := \ord_q(2)$ be the multiplicative order of $2$ in $(\Z/q\Z)^\times$.
+\begin{itemize}
+  \item If $n+2 = qc$ with $c\ge 1$, then $q\mid 2^{n+1}-1 \iff t_q\mid c-1$.
+  \item If $n-2 = qc$ with $n\ge 2$, then $q\mid 2^{n-1}-1 \iff t_q\mid c+1$.
+\end{itemize}
+\item[(c)] \textbf{Decoupling from $w$ on twin primes:} Let $w$ be any twin-free
+weighting produced by Theorem~\ref{thm:main}, and let $(p,p+2)$ be any twin-prime pair
+with $p\ge 3$.  Then $G_+(p) = p+2$ (and $G_-(p+2) = 1$ whenever $p>3$), yet
+$w(p)\,w(p+2)=0$; in particular, at least one prime $q\in\{p,p+2\}$ satisfies
+$q\mid 2^{q-1}-1$ while receiving weight $w(q)=0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For any odd prime $q$, $2\not\equiv 0\pmod q$, so Fermat's little theorem in the
+finite field $\Z/q\Z$ gives $2^{q-1}\equiv 1\pmod q$, i.e.\ $q\mid 2^{q-1}-1$.
+If $n\ge 1$ and $q=n+2$ is prime, then $q$ is odd and $q\mid 2^{q-1}-1 = 2^{n+1}-1$,
+so $G_+(n) = \gcd(q, 2^{n+1}-1) = q = n+2$.  Conversely, if $p>5$ and $q=p-2$ is prime,
+then $q>3$ is an odd prime and $p-1 = (q-1)+2$, whence
+\[
+  2^{p-1}-1 = 4\cdot 2^{q-1}-1 \equiv 4 - 1 = 3 \not\equiv 0 \pmod q
+\]
+because $q>3$ is prime.  Thus $q\nmid 2^{p-1}-1$, so $\gcd(q,2^{p-1}-1)=1$, i.e.\
+$G_-(p)=1$.
+
+(b) For any odd prime $q$ and $m\in\N$, $q\mid 2^m-1$ holds if and only if
+$2^m\equiv 1\pmod q$, which is equivalent to $t_q\mid m$.  By part~(a), $t_q\mid q-1$.
+If $n+2 = qc$ with $c\ge 1$, then $n+1 = (q-1)c + (c-1)$, so $t_q\mid n+1$ if and only
+if $t_q\mid c-1$.  Similarly, if $n-2 = qc$ with $n\ge 2$, then
+$n-1 = (q-1)c + (c+1)$, so $t_q\mid n-1$ if and only if $t_q\mid c+1$.  (Notice why
+cofactor $c=1$ breaks symmetry between $G_+$ and $G_-$: $t_q\mid 0$ is automatic for
+every odd prime $q$, whereas $t_q\mid 2$ holds only for $q=3$.)
+
+(c) For any twin-prime pair $(p,p+2)$ with $p\ge 3$, part~(a) gives $G_+(p)=p+2$ (and
+$G_-(p+2)=1$ when $p>3$, since $p+2>5$ and $(p+2)-2=p$ is prime).  Meanwhile
+Theorem~\ref{thm:main}(1) gives $w(p)\,w(p+2)=0$, so either $w(p)=0$ or $w(p+2)=0$;
+either choice is an odd prime $q\in\{p,p+2\}$ satisfying $q\mid 2^{q-1}-1$ by part~(a).
+\end{proof}
+
+\begin{remark}
+Even though normalized one-prime statistics built from $G_\pm(p)$ can be included in
+the countable linear test family $(b_j)$ of Theorem~\ref{thm:main}(3),
+Proposition~\ref{prop:fermat-gcd}(c) shows that the pointwise coupling between the
+prime indicator $\one_\PP(q)$ and Fermat's congruence $q\mid 2^{q-1}-1$ is broken on
+every twin pair $(p,p+2)$: modular exponentiation still detects the erased prime,
+whereas $w$ assigns it weight~$0$.
+\end{remark}
 
 %% ============================================================================
 \section{Formal Verification in Lean 4}\label{sec:formalization}
 %% ============================================================================
 
-Every theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:constellations}
+Every theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:boundaries}
 has been completely formalized and machine-checked in Lean~4 using Mathlib.
 
 \subsection{Toolchain, build, and axiom audit}
@@ -1244,10 +1347,10 @@ The formalization resides in the \texttt{lean/} directory of this repository and
 configured against:
 \begin{itemize}
 \item \textbf{Lean toolchain:} \texttt{leanprover/lean4:v4.35.0};
-\item \textbf{Mathlib revision:} \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}
+\item \textbf{Mathlib revision:} {\small\texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}}
   (with \texttt{autoImplicit = false});
-\item \textbf{Total size:} 7 modules plus root import file, totaling 5{,}536 lines of
-  Lean~4 code;
+\item \textbf{Total size:} 8 modules plus root import file, totaling 6{,}095 lines of
+  Lean~4 code (plus 33 lines in \texttt{VerifyAxioms.lean});
 \item \textbf{Completeness and trust base:} zero \texttt{sorry}, zero \texttt{admit},
   zero custom \texttt{axiom} declarations, zero \texttt{native\_decide}, and zero
   \texttt{unsafe} / \texttt{implemented\_by} escapes.
@@ -1258,9 +1361,9 @@ lake build
 lake env lean VerifyAxioms.lean
 \end{verbatim}
 Running \texttt{VerifyAxioms.lean} executes \texttt{\#print axioms} on
-\texttt{TwinFreeLFunctions.exists\_twin\_free\_weighting} and all fourteen supporting
-headline theorems; every single one reports strictly the three standard Lean
-foundational axioms:
+\texttt{exists\_twin\_free\_weighting} (in namespace \texttt{TwinFreeLFunctions})
+together with all twenty-two supporting headline theorems; every single one reports
+strictly the three standard Lean foundational axioms:
 \[
   \texttt{[propext, Classical.choice, Quot.sound]}.
 \]
@@ -1274,36 +1377,40 @@ its machine-checked declaration in \texttt{lean/TwinFreeLFunctions/}.
 \centering
 \caption{Exact correspondence between results in this manuscript and verified Lean~4 declarations.}
 \label{tab:lean-map}
-\small
+\scriptsize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lll@{}}
 \toprule
-Paper Result & Lean~4 Module & Declaration Name \\
+Paper Result & Lean~4 Module & Declaration Name(s) \\
 \midrule
 Theorem~\ref{thm:main} (Main Theorem) & \texttt{Main.lean} & \texttt{exists\_twin\_free\_weighting} \\
-Theorem~\ref{thm:main} (unweighted / core) & \texttt{Main.lean} & \texttt{exists\_twin\_free\_weighting\_unweighted}, \texttt{\dots\_core} \\
+Theorem~\ref{thm:main} (unweighted / core) & \texttt{Main.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{exists\_twin\_free\_weighting\_unweighted}\\\texttt{exists\_twin\_free\_weighting\_core}\end{tabular} \\
 Corollary~\ref{cor:prime-gaps} (prime gaps $h\neq 2$) & \texttt{Main.lean} & \texttt{prime\_gap\_preservation\_full} \\
 \midrule
-Lemma~\ref{lem:twin-edges} ($p\equiv 5\bmod 6$, disjointness) & \texttt{TwinEdges.lean} & \texttt{IsLargeTwinStart.mod\_six}, \texttt{.ne\_add\_two} \\
-Prop.~\ref{prop:prefix-pairing}(a)--(b) (local properties) & \texttt{TwinEdges.lean} & \texttt{twinFreeWeight\_no\_twins}, \texttt{\_isolated}, \texttt{\_large\_twin\_sum} \\
-Prop.~\ref{prop:prefix-pairing}(c) ($3\nmid p+2$ invariance) & \texttt{TwinEdges.lean} & \texttt{twinFreeWeight\_eq\_one\_of\_not\_prime\_not\_dvd\_three} \\
-Prop.~\ref{prop:prefix-pairing}(d) (prefix pairing, cut edge) & \texttt{TwinEdges.lean} & \texttt{sum\_twinFreeWeight\_sub\_one\_eq}, \texttt{card\_cut\_\dots\_le\_one} \\
-Theorem~\ref{thm:prefix-balancing} (online balancing) & \texttt{PrefixBalancing.lean} & \texttt{online\_prefix\_balancing} \\
-Prop.~\ref{prop:linear-tests} (dyadic prefix bound) & \texttt{LinearTests.lean} & \texttt{linear\_test\_prefix\_bound} \\
-Corollary~\ref{cor:linear-rpow} ($O((N+1)^\eps)$ bound) & \texttt{LinearTests.lean} & \texttt{linear\_test\_rpow\_bound} \\
+Lemma~\ref{lem:twin-edges} ($p\equiv 5\bmod 6$) & \texttt{TwinEdges.lean} & \texttt{IsLargeTwinStart.mod\_six}, \texttt{.ne\_add\_two} \\
+Prop.~\ref{prop:prefix-pairing}(a)--(b) (local) & \texttt{TwinEdges.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{twinFreeWeight\_no\_twins}\\\texttt{twinFreeWeight\_isolated}, \texttt{\dots\_large\_twin\_sum}\end{tabular} \\
+Prop.~\ref{prop:prefix-pairing}(c) ($3\nmid p+2$) & \texttt{TwinEdges.lean} & \texttt{twinFreeWeight\_eq\_one\_of\_not\_prime\_not\_dvd\_three} \\
+Prop.~\ref{prop:prefix-pairing}(d) (pairing) & \texttt{TwinEdges.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{sum\_twinFreeWeight\_sub\_one\_eq}\\\texttt{card\_cut\_largeTwinStarts\_le\_one}\end{tabular} \\
+Theorem~\ref{thm:prefix-balancing} (balancing) & \texttt{PrefixBalancing.lean} & \texttt{online\_prefix\_balancing} \\
+Prop.~\ref{prop:linear-tests} \& Cor.~\ref{cor:linear-rpow} & \texttt{LinearTests.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{linear\_test\_prefix\_bound}\\\texttt{linear\_test\_rpow\_bound}\end{tabular} \\
 \midrule
-Lemma~\ref{lem:cpow-diff} (power diff \& Abel sum) & \texttt{DirichletL.lean} & \texttt{norm\_nat\_cpow\_neg\_sub\_succ\_le}, \texttt{finite\_abel\_summation} \\
-Prop.~\ref{prop:F-holomorphic} ($F_{w,\chi,k}$ holomorphic) & \texttt{DirichletL.lean} & \texttt{differentiableOn\_dirichletPowerSeries}, \texttt{\dots\_eq\_prime\_tsum} \\
-Theorem~\ref{thm:H-holomorphic} ($H_\chi$ holomorphic) & \texttt{DirichletL.lean} & \texttt{differentiableOn\_logRatioSeries} \\
-Theorem~\ref{thm:euler-product}(a) (Euler product, $\zeta$) & \texttt{DirichletL.lean} & \texttt{hasProd\_modifiedLFunction}, \texttt{hasProd\_modifiedRiemannZeta} \\
-Theorem~\ref{thm:euler-product}(b) (zeros \& orders) & \texttt{DirichletL.lean} & \texttt{modifiedLFunction\_eq\_zero\_iff}, \texttt{meromorphicOrderAt\_\dots} \\
+Lemma~\ref{lem:cpow-diff} (Abel sum) & \texttt{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{norm\_nat\_cpow\_neg\_sub\_succ\_le}\\\texttt{finite\_abel\_summation}\end{tabular} \\
+Prop.~\ref{prop:F-holomorphic} ($F_{w,\chi,k}$) & \texttt{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{differentiableOn\_dirichletPowerSeries}\\\texttt{dirichletPowerSeries\_eq\_prime\_tsum}\end{tabular} \\
+Theorem~\ref{thm:H-holomorphic} ($H_\chi$ holom.) & \texttt{DirichletL.lean} & \texttt{differentiableOn\_logRatioSeries} \\
+Theorem~\ref{thm:euler-product}(a) (Euler prod.) & \texttt{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{hasProd\_modifiedLFunction}\\\texttt{hasProd\_modifiedRiemannZeta}\end{tabular} \\
+Theorem~\ref{thm:euler-product}(b) (zeros/orders) & \texttt{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{modifiedLFunction\_eq\_zero\_iff}\\\texttt{meromorphicOrderAt\_modifiedLFunction}\end{tabular} \\
 \midrule
-Theorem~\ref{thm:mcdiarmid} (McDiarmid inequality) & \texttt{McDiarmid.lean} & \texttt{mcdiarmid\_fin}, \texttt{rademacherMeasure\_preimage\_fin} \\
-Eq.~\eqref{eq:prod-distinct-coords} (product expectation) & \texttt{McDiarmid.lean} & \texttt{avgFin\_prod\_distinct\_coords} \\
-Lemma~\ref{lem:affine-zeros} (affine zeros $\le X^{d-1}$) & \texttt{AffineConstellations.lean} & \texttt{card\_boxTupleSet\_eval\_eq\_zero\_le}, \texttt{card\_badTuples\_le} \\
-Prop.~\ref{prop:expectation} (good tuples, diff bound) & \texttt{AffineConstellations.lean} & \texttt{avgFin\_goodTuple\_prod\_eq}, \texttt{expectation\_discrepancy\_le} \\
-Prop.~\ref{prop:union-bound} (union bound, $4/X^2$) & \texttt{AffineConstellations.lean} & \texttt{rademacherMeasure\_constellationBadEvent\_le}, \texttt{exists\_tail\_threshold} \\
-Theorem~\ref{thm:universal-coins} (universal coins $\eta_*$) & \texttt{AffineConstellations.lean} & \texttt{exists\_universal\_coins\_for\_constellations} \\
-Eq.~\eqref{eq:exp-sqrt-vs-log} (log-power deduction) & \texttt{AffineConstellations.lean} & \texttt{exp\_neg\_quarter\_sqrt\_le\_div\_rpow}, \texttt{constellation\_error\_\dots} \\
+Theorem~\ref{thm:mcdiarmid} (McDiarmid) & \texttt{McDiarmid.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{mcdiarmid\_fin}\\\texttt{rademacherMeasure\_preimage\_fin}\end{tabular} \\
+Eq.~\eqref{eq:prod-distinct-coords} (product exp.) & \texttt{McDiarmid.lean} & \texttt{avgFin\_prod\_distinct\_coords} \\
+Lemma~\ref{lem:affine-zeros} (affine zeros) & \texttt{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{card\_boxTupleSet\_eval\_eq\_zero\_le}\\\texttt{card\_badTuples\_le}\end{tabular} \\
+Prop.~\ref{prop:expectation} (good tuples) & \texttt{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{avgFin\_goodTuple\_prod\_eq}\\\texttt{expectation\_discrepancy\_le}\end{tabular} \\
+Prop.~\ref{prop:union-bound} ($4/X^2$ decay) & \texttt{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{rademacherMeasure\_constellationBadEvent\_le}\\\texttt{exists\_tail\_threshold}\end{tabular} \\
+Theorem~\ref{thm:universal-coins} (coins $\eta_*$) & \texttt{AffineConstellations.lean} & \texttt{exists\_universal\_coins\_for\_constellations} \\
+Eq.~\eqref{eq:exp-sqrt-vs-log} (log-power) & \texttt{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{exp\_neg\_quarter\_sqrt\_le\_div\_rpow}\\\texttt{constellation\_error\_of\_exp\_sqrt\_log}\end{tabular} \\
+\midrule
+Prop.~\ref{prop:logRatio-nontrivial} ($5^\sigma H_\chi\to-\chi(5)$) & \texttt{Boundaries.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{tendsto\_five\_cpow\_mul\_logRatioSeries}\\\texttt{twinFreeModel\_logRatio\_nontrivial}\\\texttt{twinFreeModel\_modifiedRiemannZeta\_ne}\end{tabular} \\
+Prop.~\ref{prop:fermat-gcd}(a)--(b) ($G_\pm$ laws) & \texttt{Boundaries.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{fermatGcdPlus\_eq\_self\_of\_prime}\\\texttt{fermatGcdMinus\_eq\_one\_of\_prime\_gt\_five}\\\texttt{odd\_prime\_dvd\_two\_pow\_succ\_sub\_one\_iff}\\\texttt{odd\_prime\_dvd\_two\_pow\_pred\_sub\_one\_iff}\end{tabular} \\
+Prop.~\ref{prop:fermat-gcd}(c) (decoupling) & \texttt{Boundaries.lean} & \texttt{twinFreeModel\_decouples\_fermatGcd} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1316,22 +1423,22 @@ This work was produced with extensive assistance from generative AI systems unde
 direction of the investigator, Zach Conn, who is the responsible human party for the
 repository and manuscript.  Specifically:
 \begin{itemize}
-\item The underlying mathematical construction and proof strategy originated in note
-  \texttt{TWINS-168} of the investigator's exploratory \texttt{gap-two} research
-  notebook, which was developed with AI research agents.
+\item The underlying mathematical construction and proof strategy were developed with
+  AI research agents under the investigator's direction.
 \item The complete zero-axiom Lean~4 formalization in \texttt{lean/}, including the
   explicit dyadic bounds, the self-contained McDiarmid and online prefix-balancing
-  libraries, the global Abel-summed holomorphic continuation of $H_\chi(s)$, and the
-  full-interval prime-gap corollary (Corollary~\ref{cor:prime-gaps}), as well as this
-  LaTeX manuscript and repository documentation, were authored by an AI coding agent
-  (Antigravity) at the investigator's request and verified mechanically by the Lean~4
-  kernel.
+  libraries, the global Abel-summed holomorphic continuation of $H_\chi(s)$, the
+  full-interval prime-gap corollary (Corollary~\ref{cor:prime-gaps}), and the Section~\ref{sec:boundaries}
+  boundary propositions (Propositions~\ref{prop:logRatio-nontrivial} and~\ref{prop:fermat-gcd}),
+  as well as this LaTeX manuscript and repository documentation, were authored by an AI
+  coding agent (Antigravity) at the investigator's request and verified mechanically by
+  the Lean~4 kernel.
 \end{itemize}
-While every mathematical theorem in Sections~\ref{sec:intro}--\ref{sec:constellations}
-has been kernel-checked in Lean~4 with only Lean's standard axioms, the natural-language
-prose, historical framing, and Section~\ref{sec:boundaries} commentary have not yet
-been reviewed by an independent human mathematician.  Further details are recorded in
-\texttt{AI\_DISCLOSURE.md}.
+While every mathematical theorem, proposition, lemma, and corollary in
+Sections~\ref{sec:intro}--\ref{sec:boundaries} has been kernel-checked in Lean~4 with
+only Lean's standard axioms, the natural-language prose, historical framing, and
+interpretive commentary have not yet been reviewed by an independent human
+mathematician.  Further details are recorded in \texttt{AI\_DISCLOSURE.md}.
 
 %% ============================================================================
 \begin{thebibliography}{9}
@@ -1352,27 +1459,6 @@ C.~McDiarmid,
 in \emph{Surveys in Combinatorics, 1989} (J.~Siemons, ed.),
 London Math.\ Soc.\ Lecture Note Ser., vol.~141,
 Cambridge Univ.\ Press, Cambridge, 1989, pp.~148--188.
-
-\bibitem{Tao2016}
-T.~Tao,
-\emph{The logarithmically averaged Chowla and Elliott conjectures for two-point
-correlations},
-Forum Math.\ Pi \textbf{4} (2016), e8, 36~pp.
-
-\bibitem{TWINS121}
-Z.~Conn (investigator),
-\emph{TWINS-121: A completely multiplicative comparison isolating gap two},
-research note in the \texttt{gap-two} notebook, 2026.
-
-\bibitem{TWINS167}
-Z.~Conn (investigator),
-\emph{TWINS-167: A reflected exponential gcd on the same prime},
-research note in the \texttt{gap-two} notebook, 2026.
-
-\bibitem{TWINS168}
-Z.~Conn (investigator),
-\emph{TWINS-168: Erasing gap two while preserving the zeros of every Dirichlet $L$-function},
-research note in the \texttt{gap-two} notebook, 2026.
 
 \end{thebibliography}
 

@@ -83,7 +83,7 @@ lemma boolToSign_eq_one_or_neg_one (b : Bool) : boolToSign b = 1 ∨ boolToSign 
 lemma boolToSign_mul_self (b : Bool) : boolToSign b * boolToSign b = 1 := by
   cases b <;> simp [boolToSign]
 
-/-- The twin-free prime weighting `w(ε, n) ∈ {0, 1, 2}` from TWINS-168:
+/-- The twin-free prime weighting `w(ε, n) ∈ {0, 1, 2}`:
 - `w(5) = 0`, `w(2) = w(3) = w(7) = 1`;
 - on each large twin edge `(p, p + 2)` (`p > 7`), `w(p) = 1 + ε(p)` and `w(p + 2) = 1 - ε(p)`;
 - on every other prime `p`, `w(p) = 1`;
@@ -197,7 +197,7 @@ lemma twinFreeWeight_large_twin_sum {ε : ℕ → ℤ} (hε : IsSignFn ε) {p : 
       twinFreeWeight_of_isLargeTwinStart_add_two ε hp]
   rcases hε p with h | h <;> simp [h]
 
-/-- Bonus observation from TWINS-168: any prime `p > 7` whose successor `p + 2` is composite
+/-- Any prime `p > 7` whose successor `p + 2` is composite
 and not divisible by `3` has `twinFreeWeight ε p = 1` (since if `p - 2` were prime, then
 `(p - 2, p)` would be a large twin edge, forcing `p ≡ 1 (mod 6)` and hence `3 ∣ p + 2`). -/
 theorem twinFreeWeight_eq_one_of_not_prime_not_dvd_three (ε : ℕ → ℤ) {p : ℕ}

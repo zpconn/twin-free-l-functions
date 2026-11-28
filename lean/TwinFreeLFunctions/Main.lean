@@ -44,6 +44,8 @@ structure TwinFreeModel (b : ℕ → ℕ → ℂ) (Gfam : (d : ℕ) → ℕ → 
   /-- Exact invariance for every prime `p > 7` with `p + 2` composite and `¬ (3 ∣ p + 2)`. -/
   not_prime_not_dvd_three_eq_one :
     ∀ p : ℕ, 7 < p → p.Prime → ¬ (p + 2).Prime → ¬ (3 ∣ p + 2) → w p = 1
+  /-- Character-power balance hypothesis (`w ≤ 2` and `O((N + 1)^ε)` against every `χ(p)^k`). -/
+  charPowerBalanced : IsCharPowerBalanced w
   /-- For every Dirichlet character `χ` (of every modulus `q ≥ 1`), `logRatioSeries w χ` is
   holomorphic throughout `{s : ℂ | 0 < s.re}`. -/
   logRatio_holomorphic :
@@ -143,6 +145,7 @@ theorem exists_twin_free_weighting
       large_twin_sum_two := fun p hp => twinFreeWeight_large_twin_sum hε hp
       not_prime_not_dvd_three_eq_one := fun p h7 hp hp2 h3 =>
         twinFreeWeight_eq_one_of_not_prime_not_dvd_three ε h7 hp hp2 h3
+      charPowerBalanced := hw_bal
       logRatio_holomorphic := fun q _ χ => differentiableOn_logRatioSeries hw_bal χ
       eulerProduct_hasProd := fun q _ χ {_s} hs => hasProd_modifiedLFunction hw_bal χ hs
       riemannZeta_hasProd := fun {_s} hs => hasProd_modifiedRiemannZeta hw_bal hs

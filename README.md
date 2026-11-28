@@ -1,6 +1,6 @@
 # Twin-Free Prime Weightings Preserving All Dirichlet $L$-Function Zeros and Non-Gap-2 Affine Constellations
 
-> **Status:** Complete & machine-verified. **100% Lean 4 formalization** (7 modules, 5,536 lines, zero `sorry`, zero custom axioms; `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`) together with a **complete self-contained AMS LaTeX manuscript** (`paper/main.tex`).
+> **Status:** Complete & machine-verified. **100% Lean 4 formalization** (8 modules, 6,095 lines, zero `sorry`, zero custom axioms; `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`) together with a **complete self-contained AMS LaTeX manuscript** ([`paper/main.tex`](paper/main.tex) / [`paper/main.pdf`](paper/main.pdf)).
 
 ## Headline Result
 
@@ -74,15 +74,12 @@ make
 | Lemma 4.2 & Proposition 4.3 (affine zeros & expectation) | [`AffineConstellations.lean`](lean/TwinFreeLFunctions/AffineConstellations.lean) | `card_boxTupleSet_eval_eq_zero_le`, `card_badTuples_le`, `avgFin_goodTuple_prod_eq`, `expectation_discrepancy_le` |
 | Proposition 4.4 (union bound & $4/X^2$ decay) | [`AffineConstellations.lean`](lean/TwinFreeLFunctions/AffineConstellations.lean) | `rademacherMeasure_constellationBadEvent_le`, `exists_tail_threshold` |
 | Theorem 4.5 (universal coins $\eta_*$ & log bound) | [`AffineConstellations.lean`](lean/TwinFreeLFunctions/AffineConstellations.lean) | `exists_universal_coins_for_constellations`, `exp_neg_quarter_sqrt_le_div_rpow`, `constellation_error_of_exp_sqrt_log` |
+| Proposition 5.1 ($`5^\sigma H_\chi(\sigma) \to -\chi(5)`$, $`L_w \neq L`$) | [`Boundaries.lean`](lean/TwinFreeLFunctions/Boundaries.lean) | `tendsto_five_cpow_mul_logRatioSeries`, `twinFreeModel_logRatio_nontrivial`, `twinFreeModel_modifiedRiemannZeta_ne` |
+| Proposition 5.2 (Fermat gcds $`G_\pm`$ & twin decoupling) | [`Boundaries.lean`](lean/TwinFreeLFunctions/Boundaries.lean) | `fermatGcdPlus_eq_self_of_prime`, `fermatGcdMinus_eq_one_of_prime_gt_five`, `odd_prime_dvd_two_pow_succ_sub_one_iff`, `odd_prime_dvd_two_pow_pred_sub_one_iff`, `twinFreeModel_decouples_fermatGcd` |
 
 ## Repository Layout
 
-- [`lean/`](lean/) — Lean 4 project (`lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `TwinFreeLFunctions.lean`, `VerifyAxioms.lean`, and 7 modules under `TwinFreeLFunctions/`).
-- [`paper/main.tex`](paper/main.tex) — Complete self-contained AMS LaTeX manuscript (with [`paper/Makefile`](paper/Makefile)).
-- [`research_goal.md`](research_goal.md) — Original mathematical specification and module plan.
+- [`lean/`](lean/) — Lean 4 project (`lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `TwinFreeLFunctions.lean`, `VerifyAxioms.lean`, and 8 modules under `TwinFreeLFunctions/`).
+- [`paper/main.tex`](paper/main.tex) / [`paper/main.pdf`](paper/main.pdf) — Complete self-contained 19-page AMS LaTeX manuscript and compiled PDF (with [`paper/Makefile`](paper/Makefile)).
+- [`research_goal.md`](research_goal.md) — Mathematical specification and module plan.
 - [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) — Provenance and AI usage disclosure.
-
-## Source Notes
-
-- Primary source: `~/code/gap-two/notes/TWINS-168.md` (with Section 5 context from `TWINS-167.md` and `TWINS-121.md`).
-- Cross-repository survey: `~/code/standalone-math/RESEARCH_SURVEY.md` (§1.2).

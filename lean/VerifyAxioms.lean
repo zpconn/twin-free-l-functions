@@ -23,3 +23,11 @@ major theorem in `TwinFreeLFunctions` depends strictly on Lean's three standard 
 #print axioms TwinFreeLFunctions.hasProd_modifiedRiemannZeta
 #print axioms TwinFreeLFunctions.meromorphicOrderAt_modifiedLFunction
 #print axioms TwinFreeLFunctions.exists_universal_coins_for_constellations
+#print axioms TwinFreeLFunctions.tendsto_five_cpow_mul_logRatioSeries
+#print axioms TwinFreeLFunctions.twinFreeModel_logRatio_nontrivial
+#print axioms TwinFreeLFunctions.twinFreeModel_modifiedRiemannZeta_ne
+#print axioms TwinFreeLFunctions.fermatGcdPlus_eq_self_of_prime
+#print axioms TwinFreeLFunctions.fermatGcdMinus_eq_one_of_prime_gt_five
+#print axioms TwinFreeLFunctions.odd_prime_dvd_two_pow_succ_sub_one_iff
+#print axioms TwinFreeLFunctions.odd_prime_dvd_two_pow_pred_sub_one_iff
+#print axioms TwinFreeLFunctions.twinFreeModel_decouples_fermatGcd

@@ -9,7 +9,7 @@ import Mathlib.Tactic
 /-!
 # Online Vector Prefix Balancing (Bárány–Doerr Type)
 
-This file proves the self-contained linear-algebraic prefix balancing lemma from TWINS-168:
+This file proves a self-contained linear-algebraic prefix balancing lemma (of Bárány–Doerr type):
 given `M` vectors `v 0, …, v (M - 1) ∈ ℝ^{d'}` with sup-norm at most `R`, there exist signs
 `δ : Fin M → ℤ` in `{1, -1}` such that every prefix sum `∑_{k < r} δ k • v k` has sup-norm
 at most `2 * d' * R`.
