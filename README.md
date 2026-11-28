@@ -1,23 +1,37 @@
 # Twin-Free Prime Weightings Preserving All Dirichlet $L$-Function Zeros and Non-Gap-2 Affine Constellations
 
-> **Status:** Complete & machine-verified (uncommitted). **100% Lean 4 formalization** (7 modules, 5,536 lines, zero `sorry`, zero custom axioms; `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`) together with a **complete self-contained AMS LaTeX manuscript** (`paper/main.tex`).
+> **Status:** Complete & machine-verified. **100% Lean 4 formalization** (7 modules, 5,536 lines, zero `sorry`, zero custom axioms; `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`) together with a **complete self-contained AMS LaTeX manuscript** (`paper/main.tex`).
 
 ## Headline Result
 
-Given any countable sequence $(b_j)_{j \ge 0}$ of bounded complex functions on $\mathbb{N}$ and any countable family $\mathcal{G} = (g_{d,m})_{d,m \ge 0}$ of uniformly bounded complex tuple weights on $\mathbb{Z}^d$, there exists a deterministic prime weighting $w : \mathbb{N} \to \{0, 1, 2\}$ supported strictly on the genuine primes $\mathbb{P}$ such that simultaneously:
+Given any countable sequence $(b_j)_{j \ge 0}$ of bounded complex functions on $\mathbb{N}$ and any countable family $\mathcal{G} = (g_{d,m})_{d,m \ge 0}$ of uniformly bounded complex tuple weights on $\mathbb{Z}^d$, there exists a deterministic prime weighting $w : \mathbb{N} \to \lbrace 0, 1, 2 \rbrace$ supported strictly on the genuine primes $\mathbb{P}$ such that simultaneously:
 
-1. **No twin primes in support & exact local structure:** $w(n) = 0$ for $n \notin \mathbb{P}$, $w(n) \in \{0, 1, 2\}$, $w(n)\,w(n+2) = 0$ for all $n \in \mathbb{N}$, $w(2) = w(3) = w(7) = 1$, $w(5) = 0$, $w(p) = 1$ on every isolated prime $p > 7$ (and whenever $p > 7$ is prime, $p + 2$ is composite, and $3 \nmid p + 2$), and $w(p) + w(p+2) = 2$ on every twin edge $(p, p+2)$ with $p > 7$.
-2. **Exact preservation of all Dirichlet $L$-function zeros and poles in $\Re s > 0$:** For every modulus $q \ge 1$ and every Dirichlet character $\chi \pmod q$ (including $q = 1$, i.e., $\zeta(s)$), there is a holomorphic function $H_\chi$ on $\{s \in \mathbb{C} : \Re s > 0\}$ such that:
+1. **No twin primes in support & exact local structure:** $w(n) = 0$ for $n \notin \mathbb{P}$, $w(n) \in \lbrace 0, 1, 2 \rbrace$, $w(n) w(n+2) = 0$ for all $n \in \mathbb{N}$, $w(2) = w(3) = w(7) = 1$, $w(5) = 0$, $w(p) = 1$ on every isolated prime $p > 7$ (and whenever $p > 7$ is prime, $p + 2$ is composite, and $3 \nmid p + 2$), and $w(p) + w(p+2) = 2$ on every twin edge $(p, p+2)$ with $p > 7$.
+2. **Exact preservation of all Dirichlet $L$-function zeros and poles in $\Re s > 0$:** For every modulus $q \ge 1$ and every Dirichlet character $\chi \pmod q$ (including $q = 1$, i.e., $\zeta(s)$), there is a holomorphic function $H_\chi$ on $\lbrace s \in \mathbb{C} : \Re s > 0 \rbrace$ such that:
    - on $\Re s > 1$, the modified Euler product converges to
-     $$L_w(s, \chi) := \prod_{p \in \mathbb{P}} \bigl(1 - \chi(p) p^{-s}\bigr)^{-w(p)} = L(s, \chi)\exp\bigl(H_\chi(s)\bigr);$$
-   - throughout $\Re s > 0$, $L_w(s, \chi) = 0 \iff L(s, \chi) = 0$ and $\operatorname{ord}_s L_w(\cdot, \chi) = \operatorname{ord}_s L(\cdot, \chi)$.
+
+     $$
+     L_w(s, \chi) := \prod_{p \in \mathbb{P}} \left(1 - \chi(p) p^{-s}\right)^{-w(p)} = L(s, \chi)\exp\left(H_\chi(s)\right);
+     $$
+
+   - throughout $\Re s > 0$, $L_w(s, \chi) = 0 \iff L(s, \chi) = 0$ and $\mathrm{ord}_s L_w(\cdot, \chi) = \mathrm{ord}_s L(\cdot, \chi)$.
 3. **Arbitrary countable linear prime tests to $O(x^\varepsilon)$:** For every $j \ge 0$ and every $\varepsilon > 0$,
-   $$\sum_{\substack{p \le N \\ p \in \mathbb{P}}} \bigl(w(p) - 1\bigr)\, b_j(p) = O_{j,\varepsilon}\!\bigl((N+1)^\varepsilon\bigr).$$
-4. **All non-gap-2 affine prime constellations (unconditional):** For every $d \ge 1$, $k \ge 0$, every gap-2-free system $L_1, \dots, L_k : \mathbb{Z}^d \to \mathbb{Z}$ of nonconstant integer affine forms (no two identically equal or differing identically by $\pm 2$), every rational box $0 < c < C$, every weight $g \in \{\mathbf{1}\} \cup \{g_{d,m}\}$, and every $A > 0$,
-   $$\sum_{\mathbf{n} \in \mathcal{D}_X} g(\mathbf{n})\left[\prod_{i=1}^k w\bigl(L_i(\mathbf{n})\bigr) - \prod_{i=1}^k \mathbf{1}_{\mathbb{P}}\bigl(L_i(\mathbf{n})\bigr)\right] = O\!\left(X^d \exp\!\Bigl(-\tfrac{1}{4}\sqrt{\log X}\Bigr)\right) = O_A\!\left(\frac{X^d}{(\log X)^A}\right).$$
+
+   $$
+   \sum_{p \le N, p \in \mathbb{P}} \left(w(p) - 1\right) b_j(p) = O_{j,\varepsilon}\left((N+1)^\varepsilon\right).
+   $$
+
+4. **All non-gap-2 affine prime constellations (unconditional):** For every $d \ge 1$, $k \ge 0$, every gap-2-free system $L_1, \dots, L_k : \mathbb{Z}^d \to \mathbb{Z}$ of nonconstant integer affine forms (no two identically equal or differing identically by $\pm 2$), every rational box $0 < c < C$, every weight $g \in \lbrace \mathbf{1} \rbrace \cup \lbrace g_{d,m} \rbrace$, and every $A > 0$,
+
+   $$
+   \sum_{\mathbf{n} \in \mathcal{D}_X} g(\mathbf{n})\left[\prod_{i=1}^k w\left(L_i(\mathbf{n})\right) - \prod_{i=1}^k \mathbf{1}_{\mathbb{P}}\left(L_i(\mathbf{n})\right)\right] = O\left(X^d \exp\left(-\frac{1}{4}\sqrt{\log X}\right)\right) = O_A\left(\frac{X^d}{(\log X)^A}\right).
+   $$
 
 **Full-interval prime-gap corollary (`prime_gap_preservation_full`):** For every fixed integer shift $h \ge 1$ with $h \neq 2$ and every $A > 0$,
-$$\sum_{n=1}^X w(n)\,w(n+h) = \#\{1 \le n \le X : n,\; n+h \in \mathbb{P}\} + O_{h,A}\!\left(\frac{X}{(\log X)^A}\right) \qquad (X \ge 2).$$
+
+$$
+\sum_{n=1}^X w(n) w(n+h) = \left|\lbrace 1 \le n \le X : n, n+h \in \mathbb{P} \rbrace\right| + O_{h,A}\left(\frac{X}{(\log X)^A}\right) \qquad (X \ge 2).
+$$
 
 ## Quick Verification (Lean 4)
 
