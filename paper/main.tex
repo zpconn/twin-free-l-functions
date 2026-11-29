@@ -7,9 +7,18 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage[textheight=8.85in,textwidth=6.75in]{geometry}
+\usepackage{xcolor}
+\definecolor{leanlink}{RGB}{24,78,136}
+\definecolor{leantag}{RGB}{85,95,110}
 \usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
+\DeclareMicrotypeSet*[expansion]{t1text}{encoding = T1}
+\UseMicrotypeSet[expansion]{t1text}
+\usepackage{hyperref}
 \hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=leanlink,
   pdftitle={Erasing twin primes while preserving all Dirichlet L-function zeros and non-gap-2 affine constellations},
   pdfauthor={Zach Conn},
   pdfsubject={Twin-free prime weightings, Dirichlet L-functions, and non-gap-2 prime constellations},
@@ -43,6 +52,18 @@
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\Ree}{\operatorname{Re}}
 \newcommand{\Imm}{\operatorname{Im}}
+
+%% Clickable Lean 4 source links (file + exact GitHub line ranges)
+\newcommand{\leanrepo}{https://github.com/zpconn/twin-free-l-functions/blob/main}
+\newcommand{\leandir}[1]{\href{https://github.com/zpconn/twin-free-l-functions/tree/main/#1}{\texttt{#1/}}}
+\newcommand{\leanfile}[1]{\href{\leanrepo/#1}{\texttt{#1}}}
+\newcommand{\leanmod}[2]{\href{\leanrepo/#1}{\texttt{#2}}}
+\newcommand{\leandecl}[4]{\href{\leanrepo/#1\#L#2-L#3}{\texttt{#4}}}
+\newcommand{\leanline}[3]{\href{\leanrepo/#1\#L#2}{\texttt{#3}}}
+\newcommand{\ub}{\_}
+\newcommand{\leanref}[1]{\par\smallskip{\raggedright\noindent\normalfont\footnotesize\textcolor{leantag}{\textsc{Lean~4:}} #1\par}}
+\newcommand{\leandef}[1]{\par\smallskip{\raggedright\noindent\normalfont\footnotesize\textcolor{leantag}{\textsc{Lean~4 definitions:}} #1\par}\medskip}
+\newcommand{\leanproof}[1]{\nopagebreak\vspace{-0.45\baselineskip}{\raggedright\noindent\normalfont\footnotesize\textcolor{leantag}{\textsc{Lean~4 proof:}} #1\par}\medskip}
 
 \title[Twin-free prime weightings preserving all Dirichlet $L$-function zeros]
 {Erasing twin primes while preserving all Dirichlet $L$-function zeros\\
@@ -165,11 +186,19 @@ $L\colon\Z^d\to\Z$ of the shape
   \qquad (a_0, a_1,\dots, a_d\in\Z).
 \]
 We call $L$ \emph{nonconstant} if $(a_1,\dots,a_d)\neq \mathbf 0$.
+\leandef{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{33}{36}{AffineForm},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{39}{40}{AffineForm.eval},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{43}{44}{AffineForm.IsNonconstant}.}
 
 \begin{definition}[Gap-2-free affine system]\label{def:gap-two-free}
 A finite family $\cS = (L_1,\dots,L_k)$ of integer affine linear forms on $\Z^d$ is
 \emph{gap-2-free} if every $L_i$ is nonconstant and, for all $1\le i < j\le k$, the
 difference $L_i - L_j$ is not identically equal to $0$, $2$, or $-2$ on $\Z^d$.
+\leanref{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{78}{83}{GapTwoFree}
+(using \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{47}{48}{AffineForm.DiffByConst}
+and \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{51}{74}{AffineForm.diffByConst\ub iff\ub forall\ub eval}).}
 \end{definition}
 
 Given $d\ge 1$, a system $\cS = (L_1,\dots,L_k)$ on $\Z^d$, rational box scales
@@ -195,6 +224,14 @@ $|b_j(n)|\le B_j$ for all $n\in\N$.  Similarly, a countable family of tuple weig
 $\mathcal G = (g_{d,m})_{d,m\ge 0}$, $g_{d,m}\colon\Z^d\to\C$, is \emph{bounded} if for
 every $d,m\ge 0$ there exists $G_{d,m}\ge 0$ such that $|g_{d,m}(\mathbf n)|\le G_{d,m}$
 for all $\mathbf n\in\Z^d$.
+\leandef{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{86}{87}{boxTupleSet},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{101}{103}{affineBox},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{328}{330}{weightedConstellationSum},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{333}{335}{primeConstellationSum},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1627}{1628}{IsBoundedTupleWeightFamily};
+\leanmod{TwinFreeLFunctions/LinearTests.lean}{LinearTests.lean}:
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{327}{328}{IsBoundedTestFamily}.}
 
 \begin{theorem}[Main Theorem]\label{thm:main}
 Let $b=(b_j)_{j\ge 0}$ be any countable bounded family of complex functions on $\N$,
@@ -259,6 +296,13 @@ satisfying all of the following properties simultaneously:
     \le K_A\,\frac{X^d}{(\log X)^A}.
   \end{equation}
 \end{enumerate}
+\leanref{\leanmod{TwinFreeLFunctions/Main.lean}{Main.lean}:
+\leandecl{TwinFreeLFunctions/Main.lean}{30}{117}{TwinFreeModel},
+\leandecl{TwinFreeLFunctions/Main.lean}{123}{126}{exists\ub twin\ub free\ub weighting}
+(specializations \leandecl{TwinFreeLFunctions/Main.lean}{173}{175}{exists\ub twin\ub free\ub weighting\ub unweighted},
+\leandecl{TwinFreeLFunctions/Main.lean}{180}{181}{exists\ub twin\ub free\ub weighting\ub core});
+Mathlib-only statement in \leandecl{Challenge/Basic.lean}{38}{169}{Challenge/Basic.lean}
+and proof in \leandecl{Solution/Basic.lean}{15}{183}{Solution/Basic.lean}.}
 \end{theorem}
 
 Specializing Theorem~\ref{thm:main}(4) to the 1-dimensional system $(n, n+h)$ on dyadic
@@ -274,13 +318,18 @@ $X\ge 2$,
   \left|\sum_{n=1}^X w(n)\,w(n+h) - \sum_{\substack{1\le n\le X\\ n,\,n+h\in\PP}} 1\right|
   \le K_{h,A}\,\frac{X}{(\log X)^A}.
 \end{equation}
+\leanref{\leanmod{TwinFreeLFunctions/Main.lean}{Main.lean}:
+\leandecl{TwinFreeLFunctions/Main.lean}{286}{293}{prime\ub gap\ub preservation\ub full};
+Mathlib-only clause in \leandecl{Challenge/Basic.lean}{150}{155}{Challenge/Basic.lean}.}
 \end{corollary}
 
 Every statement above---Theorem~\ref{thm:main}, Corollary~\ref{cor:prime-gaps}, and
-each supporting result in Sections~\ref{sec:balancing}--\ref{sec:boundaries}---is
-formally verified in Lean~4 with zero \texttt{sorry} and zero custom axioms; see the
-Appendix for the Mathlib-only formal challenge, complete declaration map, and
-verification commands.
+each supporting definition, lemma, proposition, theorem, and proof in
+Sections~\ref{sec:balancing}--\ref{sec:boundaries}---is formally verified in Lean~4
+with zero \texttt{sorry} and zero custom axioms.  Throughout this paper, every blue
+monospace identifier is a direct clickable link to the corresponding lines in the
+Lean~4 source repository; see the Appendix for the Mathlib-only formal challenge,
+complete declaration map, and verification commands.
 
 %% ============================================================================
 \section{Disjoint Twin Edges and Online Prefix Balancing}\label{sec:balancing}
@@ -290,11 +339,19 @@ verification commands.
 
 We say that $p\in\N$ is a \emph{large twin-prime start} if $p>7$ and both $p$ and
 $p+2$ are prime; write $\mathcal T_{>7}$ for the set of large twin-prime starts.
+\leandef{\leanmod{TwinFreeLFunctions/TwinEdges.lean}{TwinEdges.lean}:
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{18}{19}{IsTwinStart},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{22}{29}{IsLargeTwinStart}.}
 
 \begin{lemma}[Disjointness of large twin edges]\label{lem:twin-edges}
 Every $p\in\mathcal T_{>7}$ satisfies $p\equiv 5\pmod 6$ and $p+2\equiv 1\pmod 6$.
 Consequently, for any $p,q\in\mathcal T_{>7}$, we have $p\neq q+2$; that is, the
 large twin edges $\{(p,p+2) : p\in\mathcal T_{>7}\}$ are pairwise vertex-disjoint.
+\leanref{\leanmod{TwinFreeLFunctions/TwinEdges.lean}{TwinEdges.lean}:
+\leanline{TwinFreeLFunctions/TwinEdges.lean}{43}{IsLargeTwinStart.mod\ub six},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{53}{54}{IsLargeTwinStart.add\ub two\ub mod\ub six},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{59}{60}{IsLargeTwinStart.ne\ub add\ub two},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{67}{68}{not\ub isLargeTwinStart\ub and\ub sub\ub two}.}
 \end{lemma}
 
 \begin{proof}
@@ -303,6 +360,12 @@ If $p\equiv 1\pmod 6$, then $3\mid p+2$; since $p+2>9>3$, $p+2$ cannot be prime,
 contradiction.  Hence $p\equiv 5\pmod 6$ and $p+2\equiv 1\pmod 6$.  It follows
 immediately that no $p\in\mathcal T_{>7}$ can equal $q+2$ for any $q\in\mathcal T_{>7}$.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/TwinEdges.lean}{TwinEdges.lean}:
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{32}{40}{prime\ub mod\ub six\ub eq\ub one\ub or\ub five},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{44}{50}{IsLargeTwinStart.mod\ub six},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{55}{56}{IsLargeTwinStart.add\ub two\ub mod\ub six},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{61}{64}{IsLargeTwinStart.ne\ub add\ub two},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{69}{70}{not\ub isLargeTwinStart\ub and\ub sub\ub two}.}
 
 Given any sign function $\eps\colon\N\to\{-1,1\}$, define $w_\eps\colon\N\to\N$ by
 \begin{equation}\label{eq:weight-def}
@@ -314,6 +377,10 @@ Given any sign function $\eps\colon\N\to\{-1,1\}$, define $w_\eps\colon\N\to\N$ 
     0 & \text{otherwise.}
   \end{cases}
 \end{equation}
+\leandef{\leanmod{TwinFreeLFunctions/TwinEdges.lean}{TwinEdges.lean}:
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{73}{74}{IsSignFn},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{77}{78}{boolToSign},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{91}{96}{twinFreeWeight}.}
 
 \begin{proposition}[Exact local properties and prefix pairing]\label{prop:prefix-pairing}
 For every sign function $\eps\colon\N\to\{-1,1\}$, the function $w_\eps$ satisfies:
@@ -333,6 +400,15 @@ on every large twin edge $(p,p+2)$ ($p\in\mathcal T_{>7}$).
 \end{equation}
 and the final cut-edge sum contains at most one term.
 \end{enumerate}
+\leanref{\leanmod{TwinFreeLFunctions/TwinEdges.lean}{TwinEdges.lean}:
+(a)--(b) \leandecl{TwinFreeLFunctions/TwinEdges.lean}{115}{116}{twinFreeWeight\ub eq\ub zero\ub of\ub not\ub prime},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{154}{155}{twinFreeWeight\ub mem\ub zero\ub one\ub two},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{160}{161}{twinFreeWeight\ub no\ub twins},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{183}{185}{twinFreeWeight\ub isolated},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{193}{195}{twinFreeWeight\ub large\ub twin\ub sum};
+(c) \leandecl{TwinFreeLFunctions/TwinEdges.lean}{203}{205}{twinFreeWeight\ub eq\ub one\ub of\ub not\ub prime\ub not\ub dvd\ub three};
+(d) \leandecl{TwinFreeLFunctions/TwinEdges.lean}{247}{253}{sum\ub twinFreeWeight\ub sub\ub one\ub eq},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{357}{358}{card\ub cut\ub large\ub twin\ub starts\ub le\ub one}.}
 \end{proposition}
 
 \begin{proof}
@@ -361,6 +437,20 @@ with $q+2\le N$), and adding and subtracting the cut terms with $q\le N < q+2$ g
 $p,q\le N < p+2, q+2$ must lie in $\{N-1,N\}$, so $|p-q|\le 1$; since
 $p\equiv q\equiv 5\pmod 6$, we must have $p=q$.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/TwinEdges.lean}{TwinEdges.lean}:
+(a)--(b) \leandecl{TwinFreeLFunctions/TwinEdges.lean}{101}{102}{twinFreeWeight\ub two},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{104}{105}{twinFreeWeight\ub three},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{107}{108}{twinFreeWeight\ub five},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{110}{112}{twinFreeWeight\ub seven},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{117}{126}{twinFreeWeight\ub eq\ub zero\ub of\ub not\ub prime},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{156}{157}{twinFreeWeight\ub mem\ub zero\ub one\ub two},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{162}{180}{twinFreeWeight\ub no\ub twins},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{186}{190}{twinFreeWeight\ub isolated},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{196}{198}{twinFreeWeight\ub large\ub twin\ub sum};
+(c) \leandecl{TwinFreeLFunctions/TwinEdges.lean}{206}{214}{twinFreeWeight\ub eq\ub one\ub of\ub not\ub prime\ub not\ub dvd\ub three};
+(d) \leandecl{TwinFreeLFunctions/TwinEdges.lean}{231}{241}{twinFreeWeight\ub sub\ub one\ub complex},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{254}{353}{sum\ub twinFreeWeight\ub sub\ub one\ub eq},
+\leandecl{TwinFreeLFunctions/TwinEdges.lean}{359}{364}{card\ub cut\ub large\ub twin\ub starts\ub le\ub one}.}
 
 \begin{remark}
 Part~(c) of Proposition~\ref{prop:prefix-pairing} shows in particular that every prime
@@ -382,6 +472,8 @@ $\delta_1,\dots,\delta_M\in\{-1,1\}$ such that every prefix sum satisfies
   \left\|\sum_{k=1}^r \delta_k v_k\right\|_\infty \le 2 d' R
   \qquad \text{for all } 0\le r\le M.
 \end{equation}
+\leanref{\leanmod{TwinFreeLFunctions/PrefixBalancing.lean}{PrefixBalancing.lean}:
+\leandecl{TwinFreeLFunctions/PrefixBalancing.lean}{256}{262}{online\ub prefix\ub balancing}.}
 \end{theorem}
 
 \begin{proof}
@@ -450,6 +542,13 @@ triangle inequality gives
   \le \sum_{k\in A_r} 2R = 2\,|A_r|\,R \le 2 d' R. \qedhere
 \]
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/PrefixBalancing.lean}{PrefixBalancing.lean}:
+\leandecl{TwinFreeLFunctions/PrefixBalancing.lean}{29}{32}{freeSet},
+\leandecl{TwinFreeLFunctions/PrefixBalancing.lean}{35}{39}{StepInv},
+\leandecl{TwinFreeLFunctions/PrefixBalancing.lean}{43}{208}{online\ub step},
+\leandecl{TwinFreeLFunctions/PrefixBalancing.lean}{211}{215}{StepHist},
+\leandecl{TwinFreeLFunctions/PrefixBalancing.lean}{217}{250}{exists\ub stepHist},
+and final rounding in \leandecl{TwinFreeLFunctions/PrefixBalancing.lean}{263}{323}{online\ub prefix\ub balancing}.}
 
 \subsection{Dyadic blocks and countable linear prime tests}
 
@@ -478,6 +577,15 @@ the combined sign
     1 & \text{otherwise.}
   \end{cases}
 \end{equation}
+\leandef{\leanmod{TwinFreeLFunctions/LinearTests.lean}{LinearTests.lean}:
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{28}{29}{hDyad}
+(\leandecl{TwinFreeLFunctions/LinearTests.lean}{35}{43}{hDyad\ub mono},
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{45}{51}{exp\ub sqrt\ub log\ub le\ub hDyad},
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{63}{67}{hDyad\ub le\ub two\ub exp}),
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{165}{166}{dyadTwinStarts},
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{189}{190}{numBlocks},
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{223}{225}{blockIndices},
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{286}{289}{combinedSign}.}
 
 \begin{proposition}[Dyadic block balancing for countable linear tests]\label{prop:linear-tests}
 Let $b=(b_j)_{j\ge 0}$ be a bounded countable family of functions $\N\to\C$, and put
@@ -489,6 +597,9 @@ every $j\ge 0$ and every $N\in\N$ (with $M_N := \lfloor\log_2(N+1)\rfloor$),
   \left|\sum_{\substack{p\le N\\ p\in\PP}} \bigl(w(p)-1\bigr)\,b_j(p)\right|
   \le B_j\,(2^{j+2} + 20)\,(M_N + 1)^2\, h_{M_N}.
 \end{equation}
+\leanref{\leanmod{TwinFreeLFunctions/LinearTests.lean}{LinearTests.lean}:
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{666}{668}{balancingFlips},
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{685}{690}{linear\ub test\ub prefix\ub bound}.}
 \end{proposition}
 
 \begin{proof}
@@ -538,6 +649,14 @@ Combining all four pieces and using $1\le (M_N+1)^2 h_{M_N}$ gives
 \]
 Multiplying both sides by $B_j$ proves \eqref{eq:linear-prefix-explicit}.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/LinearTests.lean}{LinearTests.lean}:
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{331}{332}{testBound},
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{343}{344}{normTest},
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{354}{359}{complexBlockSum},
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{361}{389}{norm\ub complexBlockSum\ub le},
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{394}{447}{exists\ub dyad\ub balancing},
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{451}{662}{dyad\ub prefix\ub sum\ub bound},
+and assembly in \leandecl{TwinFreeLFunctions/LinearTests.lean}{691}{856}{linear\ub test\ub prefix\ub bound}.}
 
 \begin{corollary}[Subpolynomial $O((N+1)^\eps)$ bound]\label{cor:linear-rpow}
 Under the hypotheses of Proposition~\ref{prop:linear-tests}, for every $j\ge 0$ and
@@ -547,6 +666,8 @@ every $\eps>0$ there exists $C_{j,\eps}>0$ such that
   \le C_{j,\eps}\,(N+1)^\eps
   \qquad (\forall\,N\in\N).
 \]
+\leanref{\leanmod{TwinFreeLFunctions/LinearTests.lean}{LinearTests.lean}:
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{862}{867}{linear\ub test\ub rpow\ub bound}.}
 \end{corollary}
 
 \begin{proof}
@@ -559,6 +680,9 @@ $m + 1 \le \bigl(\frac{4}{\eps\log 2} + 1\bigr) e^{(\eps/4)u}$, so
 $(m+1)^2 h_m \le C_0(\eps)\,e^{\eps u} = C_0(\eps)\,(N+1)^\eps$.  Combining with
 Proposition~\ref{prop:linear-tests} gives the claim.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/LinearTests.lean}{LinearTests.lean}:
+\leandecl{TwinFreeLFunctions/LinearTests.lean}{71}{160}{dyad\ub factor\ub le\ub rpow}
+and \leandecl{TwinFreeLFunctions/LinearTests.lean}{868}{882}{linear\ub test\ub rpow\ub bound}.}
 
 %% ============================================================================
 \section{Preserving All Dirichlet \texorpdfstring{$L$}{L}-Function Zeros and Poles in \texorpdfstring{$\Ree s > 0$}{Re s > 0}}\label{sec:dirichlet}
@@ -587,6 +711,14 @@ where we write
 \[
   A_{w,\chi,k}(N) := \sum_{\substack{p\le N\\ p\in\PP}} \bigl(w(p)-1\bigr)\,\chi(p)^k.
 \]
+\leandef{\leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean}:
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{41}{48}{CharPowerIdx},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{51}{52}{enumCharPower},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{58}{59}{charPowerTest},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{69}{70}{masterTestFamily},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{196}{202}{IsCharPowerBalanced},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{205}{217}{isCharPowerBalanced\ub of\ub master},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{220}{221}{primeTestSum}.}
 We now construct $H_\chi(s)$ directly on the entire half-plane $\Ree s > 0$ by Abel
 summation.
 
@@ -604,6 +736,9 @@ $A(n):=\sum_{i=0}^n a(i)$,
   = \sum_{n=1}^{M-1} A(n)\bigl(f(n)-f(n+1)\bigr) + A(M)f(M).
 \end{equation}
 \end{enumerate}
+\leanref{\leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean}:
+(a) \leandecl{TwinFreeLFunctions/DirichletL.lean}{104}{105}{norm\ub nat\ub cpow\ub neg\ub sub\ub succ\ub le};
+(b) \leandecl{TwinFreeLFunctions/DirichletL.lean}{162}{167}{finite\ub abel\ub summation}.}
 \end{lemma}
 
 \begin{proof}
@@ -614,6 +749,9 @@ $[n,n+1]$ because $-\Ree z - 1 < 0$.  By the mean-value inequality on the convex
 interval $[n,n+1]$, $|g(n+1)-g(n)| \le |z|\,n^{-\Ree z - 1}$.  Part~(b) follows
 immediately by induction on~$M$, using $A(0)=a(0)=0$.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean}:
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{106}{159}{norm\ub nat\ub cpow\ub neg\ub sub\ub succ\ub le}
+and \leandecl{TwinFreeLFunctions/DirichletL.lean}{168}{190}{finite\ub abel\ub summation}.}
 
 For each $q\ge 1$, Dirichlet character $\chi\pmod q$, integer $k\ge 1$, and $s\in\C$,
 define
@@ -622,6 +760,11 @@ define
   \qquad
   H_\chi(s) := \sum_{k=1}^\infty \frac{1}{k}\,F_{w,\chi,k}(s).
 \end{equation}
+\leandef{\leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean}:
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{224}{228}{abelTerm},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{231}{233}{dirichletPowerSeries},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{236}{237}{logRatioSeries},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{240}{242}{modifiedLFunction}.}
 
 \begin{proposition}[Analytic continuation of $F_{w,\chi,k}$]\label{prop:F-holomorphic}
 Suppose $w\colon\N\to\{0,1,2\}$ satisfies \eqref{eq:char-power-rpow}.  Then for every
@@ -636,6 +779,9 @@ $\{s\in\C : \Ree s > 0\}$.
   = \sum_{p\in\PP} \bigl(w(p)-1\bigr)\,\chi(p)^k\,p^{-ks}.
 \end{equation}
 \end{enumerate}
+\leanref{\leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean}:
+(a) \leandecl{TwinFreeLFunctions/DirichletL.lean}{376}{378}{differentiableOn\ub dirichletPowerSeries};
+(b) \leandecl{TwinFreeLFunctions/DirichletL.lean}{435}{439}{dirichletPowerSeries\ub eq\ub prime\ub tsum}.}
 \end{proposition}
 
 \begin{proof}
@@ -659,15 +805,22 @@ $|w(n)-1|\le 1$ and $|\chi(n)^k|\le 1$, the series $\sum_{n=0}^\infty a(n)f(n)$
 converges absolutely by comparison with $\sum_{n\ge 1} n^{-k\Ree s}$.  By
 \eqref{eq:char-power-rpow} with $\eps = \tfrac{1}{2}k\Ree s > 0$, the boundary term in
 \eqref{eq:finite-abel} satisfies
-$|A_{w,\chi,k}(M) M^{-ks}| \le C 2^\eps M^{-\eps} \to 0$ as $M\to\infty$.  Letting
-$M\to\infty$ in \eqref{eq:finite-abel} yields \eqref{eq:F-eq-prime-sum}.
+$|A_{w,\chi,k}(M) M^{-ks}| \le C 2^\eps M^{-\eps} \to 0$ as $M\to\infty$.  Letting $M\to\infty$ in \eqref{eq:finite-abel} yields \eqref{eq:F-eq-prime-sum}.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean}:
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{280}{356}{abelTerm\ub uniform\ub bound},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{359}{373}{differentiable\ub abelTerm},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{379}{396}{differentiableOn\ub dirichletPowerSeries},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{409}{431}{summable\ub norm\ub primePowerTerm},
+and \leandecl{TwinFreeLFunctions/DirichletL.lean}{440}{520}{dirichletPowerSeries\ub eq\ub prime\ub tsum}.}
 
 \begin{theorem}[Holomorphicity of $H_\chi$ on $\Ree s > 0$]\label{thm:H-holomorphic}
 Under \eqref{eq:char-power-rpow}, for every $q\ge 1$ and every Dirichlet character
 $\chi\pmod q$, the series $H_\chi(s) = \sum_{k=1}^\infty \frac{1}{k} F_{w,\chi,k}(s)$
 converges locally uniformly on $\{s\in\C : \Ree s > 0\}$, and $H_\chi$ is holomorphic
 throughout $\{s\in\C : \Ree s > 0\}$.
+\leanref{\leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean}:
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{523}{525}{differentiableOn\ub logRatioSeries}.}
 \end{theorem}
 
 \begin{proof}
@@ -692,6 +845,8 @@ Weierstrass $M$-test (applied eventually for $k\ge k_0$), the partial sums conve
 uniformly on $B(s_0,\sigma_0)$, so $H_\chi$ is holomorphic on $B(s_0,\sigma_0)$, and
 hence at $s_0$.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean}:
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{526}{678}{differentiableOn\ub logRatioSeries}.}
 
 \begin{theorem}[Euler product identity and exact zero/pole preservation]\label{thm:euler-product}
 Assume $w\colon\N\to\{0,1,2\}$ satisfies \eqref{eq:char-power-rpow}.  Fix $q\ge 1$ and a
@@ -708,6 +863,11 @@ In particular, when $q=1$ ($\chi=1$), $\prod_{p\in\PP}(1-p^{-s})^{-w(p)} = \zeta
 $L_w(s,\chi)=0 \iff L(s,\chi)=0$ and
 $\ord_s L_w(\cdot,\chi) = \ord_s L(\cdot,\chi)$.
 \end{enumerate}
+\leanref{\leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean}:
+(a) \leandecl{TwinFreeLFunctions/DirichletL.lean}{802}{806}{hasProd\ub modifiedLFunction},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{845}{849}{hasProd\ub modifiedRiemannZeta};
+(b) \leandecl{TwinFreeLFunctions/DirichletL.lean}{858}{860}{modifiedLFunction\ub eq\ub zero\ub iff},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{865}{868}{meromorphicOrderAt\ub modifiedLFunction}.}
 \end{theorem}
 
 \begin{proof}
@@ -751,6 +911,15 @@ nonvanishing throughout the open half-plane $\{z\in\C : \Ree z > 0\}$.  Multiply
 meromorphic function by a nonvanishing analytic factor at~$s$ preserves its meromorphic
 order at~$s$, giving $\ord_s L_w(\cdot,\chi) = \ord_s L(\cdot,\chi)$.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean}:
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{683}{685}{doubleLogTerm},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{688}{737}{summable\ub doubleLogTerm},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{740}{772}{logRatioSeries\ub eq\ub tsum\ub log},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{775}{797}{summable\ub weight\ub sub\ub one\ub mul\ub neg\ub log},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{807}{842}{hasProd\ub modifiedLFunction},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{850}{855}{hasProd\ub modifiedRiemannZeta},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{861}{862}{modifiedLFunction\ub eq\ub zero\ub iff},
+\leandecl{TwinFreeLFunctions/DirichletL.lean}{869}{880}{meromorphicOrderAt\ub modifiedLFunction}.}
 
 \begin{remark}[Untwisted vs.\ twisted Euler products]\label{rem:untwisted-vs-twisted}
 For the untwisted Riemann zeta function alone ($\chi=1$), the conclusion of
@@ -783,6 +952,12 @@ For $N\in\N$ and $f\colon\{0,1\}^N\to\R$, write
 $\E_N[f] := 2^{-N}\sum_{\sigma\in\{0,1\}^N} f(\sigma)$ for the uniform expectation
 over the Boolean cube $\{0,1\}^N$, and let $\mu := \bigotimes_{n\in\N}\mathrm{Bernoulli}(1/2)$
 denote the infinite fair Rademacher product probability measure on $\{0,1\}^\N$.
+\leandef{\leanmod{TwinFreeLFunctions/McDiarmid.lean}{McDiarmid.lean}:
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{132}{133}{avgFin},
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{346}{347}{fairBoolMeasure},
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{362}{366}{rademacherMeasure},
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{369}{370}{restrictFin},
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{374}{414}{rademacherMeasure\ub preimage\ub fin}.}
 
 \begin{theorem}[McDiarmid's bounded-differences inequality~\cite{McDiarmid1989}]\label{thm:mcdiarmid}
 Let $N\in\N$, $f\colon\{0,1\}^N\to\R$, and $c_0,\dots,c_{N-1}\ge 0$ satisfy
@@ -796,6 +971,8 @@ to~$b$.  Let $V>0$ satisfy $\sum_{i=0}^{N-1} c_i^2 \le V$.  Then for every $\lam
   \frac{\#\{\sigma\in\{0,1\}^N : |f(\sigma) - \E_N[f]| \ge \lambda\}}{2^N}
   \le 2\exp\!\left(-\frac{2\lambda^2}{V}\right).
 \end{equation}
+\leanref{\leanmod{TwinFreeLFunctions/McDiarmid.lean}{McDiarmid.lean}:
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{293}{299}{mcdiarmid\ub fin}.}
 \end{theorem}
 
 \begin{proof}
@@ -832,6 +1009,13 @@ $t := 4\lambda/V \ge 0$ gives
 \]
 Applying the same estimate to $-f$ and summing yields \eqref{eq:mcdiarmid}.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/McDiarmid.lean}{McDiarmid.lean}:
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{22}{42}{sinh\ub le\ub mul\ub cosh},
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{45}{82}{cosh\ub le\ub exp\ub half\ub sq},
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{86}{106}{two\ub point\ub mgf\ub le},
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{155}{244}{mgf\ub bound\ub fin},
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{247}{290}{mcdiarmid\ub fin\ub upper},
+and \leandecl{TwinFreeLFunctions/McDiarmid.lean}{300}{343}{mcdiarmid\ub fin}.}
 
 We also record the elementary product-expectation fact: if $g_1,\dots,g_k\colon\{0,1\}\to\R$
 read pairwise distinct coordinates $i_1,\dots,i_k\in\{0,\dots,N-1\}$, then
@@ -839,6 +1023,8 @@ read pairwise distinct coordinates $i_1,\dots,i_k\in\{0,\dots,N-1\}$, then
   \E_N\Bigl[\prod_{j=1}^k g_j(\sigma_{i_j})\Bigr]
   = \prod_{j=1}^k \frac{g_j(0)+g_j(1)}{2}.
 \end{equation}
+\leandef{\leanmod{TwinFreeLFunctions/McDiarmid.lean}{McDiarmid.lean}:
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{435}{546}{avgFin\ub prod\ub distinct\ub coords}.}
 
 \subsection{Affine zero bounds and exact expectation on good tuples}
 
@@ -848,6 +1034,9 @@ identically zero (i.e.\ either $L$ is nonconstant or its constant term is nonzer
 \[
   \#\bigl\{\mathbf n\in\{1,\dots,X\}^d : L(\mathbf n) = 0\bigr\} \le X^{d-1}.
 \]
+\leanref{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{115}{117}{card\ub boxTupleSet\ub eval\ub eq\ub zero\ub le}
+(and \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{180}{182}{card\ub boxTupleSet\ub eval\ub eq\ub const\ub le}).}
 \end{lemma}
 
 \begin{proof}
@@ -858,6 +1047,9 @@ $(n_r)_{r\neq r_0}\in\{1,\dots,X\}^{d-1}$ is injective on the solution set $L(\m
 because the remaining coordinates uniquely determine $a_{r_0} n_{r_0}$ and hence
 $n_{r_0}$.  Thus the cardinality is at most $X^{d-1}$.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{118}{177}{card\ub boxTupleSet\ub eval\ub eq\ub zero\ub le}
+and \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{183}{191}{card\ub boxTupleSet\ub eval\ub eq\ub const\ub le}.}
 
 Fix a gap-2-free system $\cS=(L_1,\dots,L_k)$ on $\Z^d$ ($d\ge 1$) and rational box
 scales $0<c<C$.  Call a tuple $\mathbf n\in\cD_X(\cS;c,C)$ \emph{bad} if there exist
@@ -872,6 +1064,10 @@ $\cD_X(\cS;c,C)$ are bad.
 $L_i(\mathbf n)=p$ and $L_i(\mathbf n)=p+2$ together hold for at most $2 k X^{d-1}$
 tuples $\mathbf n\in\cD_X(\cS;c,C)$.
 \end{itemize}
+\leandef{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{195}{206}{isBadTuple},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{209}{278}{card\ub badTuples\ub le},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{282}{311}{card\ub coin\ub dependent\ub tuples\ub le}.}
 
 \begin{proposition}[Expectation discrepancy and bounded differences]\label{prop:expectation}
 Let $d\ge 1$, let $\cS=(L_1,\dots,L_k)$ be a gap-2-free system on $\Z^d$, let
@@ -901,6 +1097,10 @@ $b\in\{0,1\}$,
   \end{cases}
 \end{equation}
 \end{enumerate}
+\leanref{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+(a) \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{372}{378}{avgFin\ub goodTuple\ub prod\ub eq},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{845}{850}{expectation\ub discrepancy\ub le};
+(b) \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{703}{710}{weightedConstellationSum\ub bounded\ub diff}.}
 \end{proposition}
 
 \begin{proof}
@@ -926,6 +1126,12 @@ $p\le \lceil CX\rceil$).  By the second consequence of Lemma~\ref{lem:affine-zer
 most $2 k X^{d-1}$ tuples $\mathbf n\in\cD_X(\cS;c,C)$ are affected, and each affected
 tuple changes by at most $G\cdot 2^k$, yielding \eqref{eq:bounded-diff}.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{346}{351}{eval\ub ge\ub sixteen\ub of\ub mem\ub affineBox},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{353}{366}{eval\ub toNat\ub bounds\ub of\ub mem\ub affineBox},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{379}{533}{avgFin\ub goodTuple\ub prod\ub eq},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{851}{991}{expectation\ub discrepancy\ub le},
+and \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{711}{841}{weightedConstellationSum\ub bounded\ub diff}.}
 
 \subsection{Active blocks, union bound, and universal initial coins}
 
@@ -966,6 +1172,14 @@ and define the scale-$X$ bad coin event
     \bigl|\Imm\bigl(F_\beta(\eta)-\E_{N_X}[F_\beta]\bigr)\bigr|\ge\lambda_X
   \Bigr\}.
 \end{multline*}
+\leandef{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{538}{539}{mLo},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{542}{543}{mHi},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{546}{547}{activeBlocks},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{550}{615}{card\ub activeBlocks\ub le},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{676}{698}{weightedConstellationSum\ub eq\ub restricted},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{996}{997}{mcdThreshold},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1002}{1011}{constellationBadEvent}.}
 
 \begin{proposition}[Single-scale union bound and summability]\label{prop:union-bound}
 Let $d\ge 1$, let $\cS=(L_1,\dots,L_k)$ be gap-2-free on $\Z^d$, let $0<c<C$ be
@@ -987,6 +1201,9 @@ $K_1 := (C+2)\bigl(2(k+1)2^k G\bigr)^2 > 0$.
 \]
 In particular, $\sum_{X=1}^\infty \mu(\mathcal E_X(\cS,c,C,g)) < \infty$.
 \end{enumerate}
+\leanref{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+(a) \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1014}{1019}{rademacherMeasure\ub constellationBadEvent\ub le};
+(b) \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1408}{1415}{exists\ub tail\ub threshold}.}
 \end{proposition}
 
 \begin{proof}
@@ -1031,6 +1248,11 @@ Adding the two inequalities shows that for all sufficiently large $X\ge X_2$, th
 exponent in \eqref{eq:union-bound} is at most $-2\log X$, so
 $\mu(\mathcal E_X(\cS,c,C,g)) \le 4 X^{-2}$.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1020}{1191}{rademacherMeasure\ub constellationBadEvent\ub le},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1233}{1387}{eventually\ub hDyad\ub mLo\ub bounds},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1401}{1404}{summable\ub four\ub inv\ub add\ub sq},
+and \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1416}{1622}{exists\ub tail\ub threshold}.}
 
 \begin{theorem}[Universal initial coins and proof of Theorem~\ref{thm:main}]\label{thm:universal-coins}
 For any bounded countable tuple-weight family $\mathcal G = (g_{d,m})_{d,m\ge 0}$,
@@ -1043,6 +1265,8 @@ and every $X\ge 1$,
   \bigl|\Sigma_{w_{\eps_{\delta,\eta_*}}}(\cS;c,C;g;X) - \Sigma_{\PP}(\cS;c,C;g;X)\bigr|
   \le K\,X^d\exp\!\Bigl(-\tfrac{1}{4}\sqrt{\log X}\Bigr).
 \end{equation}
+\leanref{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1714}{1726}{exists\ub universal\ub coins\ub for\ub constellations}.}
 \end{theorem}
 
 \begin{proof}
@@ -1084,6 +1308,12 @@ $\le 2^k G X^d$ is absorbed into $K$ by multiplying by
 $\exp\bigl(\tfrac{1}{4}\sqrt{\log X_0(r)}\bigr)$.  This proves
 \eqref{eq:universal-constellations}.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1646}{1649}{withConstWeight},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1660}{1707}{ConstellationConfig},
+and \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1727}{1990}{exists\ub universal\ub coins\ub for\ub constellations};
+\leanmod{TwinFreeLFunctions/McDiarmid.lean}{McDiarmid.lean}:
+\leandecl{TwinFreeLFunctions/McDiarmid.lean}{419}{430}{exists\ub avoiding\ub countable\ub bad\ub sets}.}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 First apply Theorem~\ref{thm:universal-coins} to the tuple-weight family $\mathcal G$
@@ -1108,6 +1338,12 @@ the elementary inequality
 proved by writing $t := \sqrt{u}/(8A) > 0$, so $u = 64 A^2 t^2$, and using
 $\log t \le t$ to get $A\log u = A\log(64 A^2) + 2A\log t \le A\log(64 A^2) + \tfrac{1}{4}\sqrt{u}$.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/Main.lean}{Main.lean}:
+\leandecl{TwinFreeLFunctions/Main.lean}{127}{169}{exists\ub twin\ub free\ub weighting};
+\leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean}:
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1196}{1230}{exp\ub neg\ub quarter\ub sqrt\ub le\ub div\ub rpow},
+\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1994}{2010}{constellation\ub error\ub of\ub exp\ub sqrt\ub log};
+Mathlib-only proof in \leandecl{Solution/Basic.lean}{146}{183}{Solution/Basic.lean}.}
 
 \begin{proof}[Proof of Corollary~\ref{cor:prime-gaps}]
 Fix $h\ge 1$ with $h\neq 2$, and $A>0$.  The 1-dimensional system
@@ -1156,6 +1392,11 @@ this $M$ into \eqref{eq:dyadic-induction} at $Y=X$ yields
 Absorbing the finitely many $2\le X < X_0$ using $|E(X)|\le 4X \le 4(\log X_0)^A X/(\log X)^A$
 completes the proof of \eqref{eq:prime-gaps-full}.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/Main.lean}{Main.lean}:
+\leandecl{TwinFreeLFunctions/Main.lean}{187}{188}{gapSystem},
+\leandecl{TwinFreeLFunctions/Main.lean}{190}{197}{gapTwoFree\ub gapSystem},
+\leandecl{TwinFreeLFunctions/Main.lean}{201}{279}{gapSystem\ub box\ub diff\ub eq},
+and \leandecl{TwinFreeLFunctions/Main.lean}{294}{511}{prime\ub gap\ub preservation\ub full}.}
 
 %% ============================================================================
 \section{Boundaries of the Construction}\label{sec:boundaries}
@@ -1194,6 +1435,11 @@ one has $\chi(5)\neq 0$, and for all sufficiently large real $\sigma > 1$,
 In particular, there exists $s\in\C$ with $\Ree s > 1$ such that
 $L_w(s,1)\neq \zeta(s)$.
 \end{enumerate}
+\leanref{\leanmod{TwinFreeLFunctions/Boundaries.lean}{Boundaries.lean}:
+(a) \leandecl{TwinFreeLFunctions/Boundaries.lean}{97}{101}{tendsto\ub five\ub cpow\ub mul\ub logRatioSeries};
+(b) \leandecl{TwinFreeLFunctions/Boundaries.lean}{375}{382}{twinFreeModel\ub logRatio\ub nontrivial},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{429}{433}{twinFreeModel\ub modifiedRiemannZeta\ub ne};
+Mathlib-only clause in \leandecl{Challenge/Basic.lean}{156}{164}{Challenge/Basic.lean}.}
 \end{proposition}
 
 \begin{proof}
@@ -1240,6 +1486,14 @@ $\sigma > 1$ the Euler product representation shows $L(\sigma,\chi) =
 $L_w(\sigma,\chi) = L(\sigma,\chi)\exp(H_\chi(\sigma)) \neq L(\sigma,\chi)$.
 Specializing to $q=1$ gives $L_w(\sigma,1)\neq \zeta(\sigma)$.
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/Boundaries.lean}{Boundaries.lean}:
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{41}{77}{norm\ub log\ub one\ub sub\ub add\ub self\ub le},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{80}{91}{seven\ub le\ub of\ub prime\ub ne\ub two\ub three\ub five},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{102}{341}{tendsto\ub five\ub cpow\ub mul\ub logRatioSeries},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{344}{348}{dirichletCharacter\ub five\ub ne\ub zero},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{351}{367}{exp\ub ne\ub one\ub of\ub ne\ub zero\ub of\ub norm\ub lt\ub one},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{383}{425}{twinFreeModel\ub logRatio\ub nontrivial},
+and \leandecl{TwinFreeLFunctions/Boundaries.lean}{434}{437}{twinFreeModel\ub modifiedRiemannZeta\ub ne}.}
 
 \begin{remark}[Functional equations and explicit formulas]
 Proposition~\ref{prop:logRatio-nontrivial} confirms rigorously that the nonvanishing
@@ -1261,6 +1515,9 @@ greatest common divisors
   \qquad
   G_-(n) := \gcd\bigl(n-2,\, 2^{n-1}-1\bigr).
 \end{equation}
+\leandef{\leanmod{TwinFreeLFunctions/Boundaries.lean}{Boundaries.lean}:
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{442}{443}{fermatGcdPlus},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{446}{447}{fermatGcdMinus}.}
 
 \begin{proposition}[Reflected exponential gcds and Fermat decoupling]\label{prop:fermat-gcd}
 \leavevmode
@@ -1281,6 +1538,14 @@ with $p\ge 3$.  Then $G_+(p) = p+2$ (and $G_-(p+2) = 1$ whenever $p>3$), yet
 $w(p)\,w(p+2)=0$; in particular, at least one prime $q\in\{p,p+2\}$ satisfies
 $q\mid 2^{q-1}-1$ while receiving weight $w(q)=0$.
 \end{enumerate}
+\leanref{\leanmod{TwinFreeLFunctions/Boundaries.lean}{Boundaries.lean}:
+(a) \leandecl{TwinFreeLFunctions/Boundaries.lean}{450}{451}{odd\ub prime\ub dvd\ub two\ub pow\ub pred\ub sub\ub one},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{471}{472}{fermatGcdPlus\ub eq\ub self\ub of\ub prime},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{481}{482}{fermatGcdMinus\ub eq\ub one\ub of\ub prime\ub gt\ub five};
+(b) \leandecl{TwinFreeLFunctions/Boundaries.lean}{510}{512}{odd\ub prime\ub dvd\ub two\ub pow\ub succ\ub sub\ub one\ub iff},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{524}{526}{odd\ub prime\ub dvd\ub two\ub pow\ub pred\ub sub\ub one\ub iff};
+(c) \leandecl{TwinFreeLFunctions/Boundaries.lean}{541}{546}{twinFreeModel\ub decouples\ub fermatGcd};
+Mathlib-only statements in \leandecl{Challenge/Basic.lean}{165}{180}{Challenge/Basic.lean}.}
 \end{proposition}
 
 \begin{proof}
@@ -1308,6 +1573,15 @@ $G_-(p+2)=1$ when $p>3$, since $p+2>5$ and $(p+2)-2=p$ is prime).  Meanwhile
 Theorem~\ref{thm:main}(1) gives $w(p)\,w(p+2)=0$, so either $w(p)=0$ or $w(p+2)=0$;
 either choice is an odd prime $q\in\{p,p+2\}$ satisfying $q\mid 2^{q-1}-1$ by part~(a).
 \end{proof}
+\leanproof{\leanmod{TwinFreeLFunctions/Boundaries.lean}{Boundaries.lean}:
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{452}{460}{odd\ub prime\ub dvd\ub two\ub pow\ub pred\ub sub\ub one},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{463}{467}{dvd\ub two\ub pow\ub sub\ub one\ub iff},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{473}{477}{fermatGcdPlus\ub eq\ub self\ub of\ub prime},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{483}{506}{fermatGcdMinus\ub eq\ub one\ub of\ub prime\ub gt\ub five},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{513}{520}{odd\ub prime\ub dvd\ub two\ub pow\ub succ\ub sub\ub one\ub iff},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{527}{534}{odd\ub prime\ub dvd\ub two\ub pow\ub pred\ub sub\ub one\ub iff},
+\leandecl{TwinFreeLFunctions/Boundaries.lean}{547}{553}{twinFreeModel\ub decouples\ub fermatGcd};
+Mathlib-only proof in \leandecl{Solution/Basic.lean}{193}{197}{Solution/Basic.lean}.}
 
 \begin{remark}
 Even though normalized one-prime statistics built from $G_\pm(p)$ can be included in
@@ -1328,82 +1602,39 @@ has been completely formalized and machine-checked in Lean~4 using
 \href{https://github.com/leanprover-community/mathlib4}{Mathlib}.  We use Lean~4.35.0
 and Mathlib at revision
 \href{https://github.com/leanprover-community/mathlib4/commit/56a005855ea17e0b0958f73ec801ae140b0a1679}{\texttt{56a005855ea1}}
-(with \texttt{autoImplicit = false} and \texttt{relaxedAutoImplicit = false}).  The
-complete Lean development consists of eight library modules under
-\texttt{TwinFreeLFunctions/} plus root import file (6{,}095 lines), together with a
-Mathlib-only formal specification in \texttt{Challenge/Basic.lean}, its zero-sorry
-proof in \texttt{Solution/Basic.lean}, a \texttt{comparator} configuration
-(\texttt{Comparator/comparator.json}), a Palomar-compatible metadata manifest
-(\texttt{formalization.yaml}), and an axiom audit script (\texttt{VerifyAxioms.lean}).
-The file \texttt{lake-manifest.json} records the pinned revisions of all software
-dependencies.  The formal statements, proof sources, and verification instructions are
-available at
+(with \texttt{autoImplicit = false} and \texttt{relaxedAutoImplicit = false}).  The complete Lean development consists of eight library modules under
+\leandir{TwinFreeLFunctions} plus root import file \leanfile{TwinFreeLFunctions.lean}
+(6{,}095 lines), together with a Mathlib-only formal specification in
+\leanfile{Challenge/Basic.lean}, its zero-sorry proof in
+\leanfile{Solution/Basic.lean}, a \texttt{comparator} configuration
+(\leanfile{Comparator/comparator.json}), a Palomar-compatible metadata manifest
+(\leanfile{formalization.yaml}), and an axiom audit script
+(\leanfile{VerifyAxioms.lean}).  The file \leanfile{lake-manifest.json} records the
+pinned revisions of all software dependencies.  The formal statements, proof sources,
+and verification instructions are available at
 \begin{center}
 \url{https://github.com/zpconn/twin-free-l-functions}.
 \end{center}
 
-The formal challenge file \texttt{Challenge/Basic.lean} imports only Mathlib and states
-Theorem~\ref{thm:main}, Corollary~\ref{cor:prime-gaps},
+The formal challenge file \leanfile{Challenge/Basic.lean} imports only Mathlib and
+states Theorem~\ref{thm:main}, Corollary~\ref{cor:prime-gaps},
 Proposition~\ref{prop:logRatio-nontrivial}, and Proposition~\ref{prop:fermat-gcd}
 directly over Mathlib primitives, with zero project-local definitions or custom
 structures.  Building the library and solution (\texttt{lake build} and
 \texttt{lake build Challenge Solution}) and executing
 \texttt{lake env lean VerifyAxioms.lean} checks every headline declaration in
-\texttt{Solution.Basic} and \texttt{TwinFreeLFunctions} (25 declarations in total) with
-zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and strictly
-Lean's three standard foundational axioms:
+\leanfile{Solution/Basic.lean} and \leandir{TwinFreeLFunctions} (25 declarations in
+total) with zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and
+strictly Lean's three standard foundational axioms:
 \[
   \texttt{[propext, Classical.choice, Quot.sound]}.
 \]
-External kernel-only verification against \texttt{Challenge/Basic.lean} may also be
-performed via \texttt{comparator} (\texttt{leanprover/comparator}) using
-\texttt{Comparator/comparator.json}.  Table~\ref{tab:lean-map} records the exact
-correspondence between manuscript results and verified Lean~4 declarations.
-
-\begin{table}[ht]
-\centering
-\caption{Exact correspondence between results in this manuscript and verified Lean~4 declarations.}
-\label{tab:lean-map}
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lll@{}}
-\toprule
-Paper Result & Lean~4 Module & Declaration Name(s) \\
-\midrule
-Formal challenge (Thm.~\ref{thm:main}, Cor.~\ref{cor:prime-gaps}, \S\ref{sec:boundaries}) & \texttt{Solution/Basic.lean} & \texttt{Challenge.exists\_twin\_free\_weighting} \\
-Formal challenge (Prop.~\ref{prop:fermat-gcd}(a)--(b)) & \texttt{Solution/Basic.lean} & \texttt{Challenge.fermat\_gcd\_reflection\_laws} \\
-\midrule
-Theorem~\ref{thm:main} (Main Theorem) & \texttt{Main.lean} & \texttt{exists\_twin\_free\_weighting} \\
-Theorem~\ref{thm:main} (unweighted / core) & \texttt{Main.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{exists\_twin\_free\_weighting\_unweighted}\\\texttt{exists\_twin\_free\_weighting\_core}\end{tabular} \\
-Corollary~\ref{cor:prime-gaps} (prime gaps $h\neq 2$) & \texttt{Main.lean} & \texttt{prime\_gap\_preservation\_full} \\
-\midrule
-Lemma~\ref{lem:twin-edges} ($p\equiv 5\bmod 6$) & \texttt{TwinEdges.lean} & \texttt{IsLargeTwinStart.mod\_six}, \texttt{.ne\_add\_two} \\
-Prop.~\ref{prop:prefix-pairing}(a)--(b) (local) & \texttt{TwinEdges.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{twinFreeWeight\_no\_twins}\\\texttt{twinFreeWeight\_isolated}, \texttt{\dots\_large\_twin\_sum}\end{tabular} \\
-Prop.~\ref{prop:prefix-pairing}(c) ($3\nmid p+2$) & \texttt{TwinEdges.lean} & \texttt{twinFreeWeight\_eq\_one\_of\_not\_prime\_not\_dvd\_three} \\
-Prop.~\ref{prop:prefix-pairing}(d) (pairing) & \texttt{TwinEdges.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{sum\_twinFreeWeight\_sub\_one\_eq}\\\texttt{card\_cut\_largeTwinStarts\_le\_one}\end{tabular} \\
-Theorem~\ref{thm:prefix-balancing} (balancing) & \texttt{PrefixBalancing.lean} & \texttt{online\_prefix\_balancing} \\
-Prop.~\ref{prop:linear-tests} \& Cor.~\ref{cor:linear-rpow} & \texttt{LinearTests.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{linear\_test\_prefix\_bound}\\\texttt{linear\_test\_rpow\_bound}\end{tabular} \\
-\midrule
-Lemma~\ref{lem:cpow-diff} (Abel sum) & \texttt{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{norm\_nat\_cpow\_neg\_sub\_succ\_le}\\\texttt{finite\_abel\_summation}\end{tabular} \\
-Prop.~\ref{prop:F-holomorphic} ($F_{w,\chi,k}$) & \texttt{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{differentiableOn\_dirichletPowerSeries}\\\texttt{dirichletPowerSeries\_eq\_prime\_tsum}\end{tabular} \\
-Theorem~\ref{thm:H-holomorphic} ($H_\chi$ holom.) & \texttt{DirichletL.lean} & \texttt{differentiableOn\_logRatioSeries} \\
-Theorem~\ref{thm:euler-product}(a) (Euler prod.) & \texttt{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{hasProd\_modifiedLFunction}\\\texttt{hasProd\_modifiedRiemannZeta}\end{tabular} \\
-Theorem~\ref{thm:euler-product}(b) (zeros/orders) & \texttt{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{modifiedLFunction\_eq\_zero\_iff}\\\texttt{meromorphicOrderAt\_modifiedLFunction}\end{tabular} \\
-\midrule
-Theorem~\ref{thm:mcdiarmid} (McDiarmid) & \texttt{McDiarmid.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{mcdiarmid\_fin}\\\texttt{rademacherMeasure\_preimage\_fin}\end{tabular} \\
-Eq.~\eqref{eq:prod-distinct-coords} (product exp.) & \texttt{McDiarmid.lean} & \texttt{avgFin\_prod\_distinct\_coords} \\
-Lemma~\ref{lem:affine-zeros} (affine zeros) & \texttt{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{card\_boxTupleSet\_eval\_eq\_zero\_le}\\\texttt{card\_badTuples\_le}\end{tabular} \\
-Prop.~\ref{prop:expectation} (good tuples) & \texttt{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{avgFin\_goodTuple\_prod\_eq}\\\texttt{expectation\_discrepancy\_le}\end{tabular} \\
-Prop.~\ref{prop:union-bound} ($4/X^2$ decay) & \texttt{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{rademacherMeasure\_constellationBadEvent\_le}\\\texttt{exists\_tail\_threshold}\end{tabular} \\
-Theorem~\ref{thm:universal-coins} (coins $\eta_*$) & \texttt{AffineConstellations.lean} & \texttt{exists\_universal\_coins\_for\_constellations} \\
-Eq.~\eqref{eq:exp-sqrt-vs-log} (log-power) & \texttt{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{exp\_neg\_quarter\_sqrt\_le\_div\_rpow}\\\texttt{constellation\_error\_of\_exp\_sqrt\_log}\end{tabular} \\
-\midrule
-Prop.~\ref{prop:logRatio-nontrivial} ($5^\sigma H_\chi\to-\chi(5)$) & \texttt{Boundaries.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{tendsto\_five\_cpow\_mul\_logRatioSeries}\\\texttt{twinFreeModel\_logRatio\_nontrivial}\\\texttt{twinFreeModel\_modifiedRiemannZeta\_ne}\end{tabular} \\
-Prop.~\ref{prop:fermat-gcd}(a)--(b) ($G_\pm$ laws) & \texttt{Boundaries.lean} & \begin{tabular}[t]{@{}l@{}}\texttt{fermatGcdPlus\_eq\_self\_of\_prime}\\\texttt{fermatGcdMinus\_eq\_one\_of\_prime\_gt\_five}\\\texttt{odd\_prime\_dvd\_two\_pow\_succ\_sub\_one\_iff}\\\texttt{odd\_prime\_dvd\_two\_pow\_pred\_sub\_one\_iff}\end{tabular} \\
-Prop.~\ref{prop:fermat-gcd}(c) (decoupling) & \texttt{Boundaries.lean} & \texttt{twinFreeModel\_decouples\_fermatGcd} \\
-\bottomrule
-\end{tabular}
-\end{table}
+External kernel-only verification against \leanfile{Challenge/Basic.lean} may also be
+performed via \href{https://github.com/leanprover/comparator}{\texttt{comparator}}
+(\texttt{leanprover/comparator}) using \leanfile{Comparator/comparator.json}.
+Table~\ref{tab:lean-map} records the exact correspondence between manuscript results
+and verified Lean~4 declarations, with every module and declaration linked directly to
+its source lines on GitHub.
 
 This paper and its accompanying Lean~4 repository were produced through human--AI
 collaboration under the direction of the author, Zach Conn, who directed the research
@@ -1416,7 +1647,57 @@ Lean~4 kernel.  While every formal mathematical statement and proof in
 Sections~\ref{sec:intro}--\ref{sec:boundaries} is kernel-checked in Lean~4 with only
 Lean's standard axioms, the prose exposition and commentary have not yet undergone
 independent human refereeing.  Additional provenance metadata is recorded in
-\texttt{formalization.yaml} and \texttt{AI\_DISCLOSURE.md}.
+\leanfile{formalization.yaml} and
+\href{\leanrepo/AI_DISCLOSURE.md}{\texttt{AI\_DISCLOSURE.md}}.
+
+\newpage
+\begin{table}[t!]
+\centering
+\caption{Exact correspondence between results in this manuscript and verified Lean~4 declarations (all links point to exact GitHub source lines).}
+\label{tab:lean-map}
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean~4 Module & Declaration Name(s) \\
+\midrule
+Challenge (Thm.~\ref{thm:main}, Cor.~\ref{cor:prime-gaps}, \S\ref{sec:boundaries}) & \leanmod{Challenge/Basic.lean}{Challenge/Basic.lean} & \leandecl{Challenge/Basic.lean}{38}{169}{Challenge.exists\_twin\_free\_weighting} \\
+Solution (Thm.~\ref{thm:main}, Cor.~\ref{cor:prime-gaps}, \S\ref{sec:boundaries}) & \leanmod{Solution/Basic.lean}{Solution/Basic.lean} & \leandecl{Solution/Basic.lean}{15}{183}{Challenge.exists\_twin\_free\_weighting} \\
+Challenge / Solution (Prop.~\ref{prop:fermat-gcd}(a)--(b)) & \leanmod{Solution/Basic.lean}{Solution/Basic.lean} & \leandecl{Solution/Basic.lean}{185}{197}{Challenge.fermat\_gcd\_reflection\_laws} \\
+\midrule
+Definition~\ref{def:gap-two-free} (gap-2-free systems) & \leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean} & \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{33}{36}{AffineForm}, \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{78}{83}{GapTwoFree} \\
+Theorem~\ref{thm:main} (Main Theorem) & \leanmod{TwinFreeLFunctions/Main.lean}{Main.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/Main.lean}{30}{117}{TwinFreeModel}\\\leandecl{TwinFreeLFunctions/Main.lean}{123}{169}{exists\_twin\_free\_weighting}\end{tabular} \\
+Theorem~\ref{thm:main} (unweighted / core) & \leanmod{TwinFreeLFunctions/Main.lean}{Main.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/Main.lean}{173}{176}{exists\_twin\_free\_weighting\_unweighted}\\\leandecl{TwinFreeLFunctions/Main.lean}{180}{182}{exists\_twin\_free\_weighting\_core}\end{tabular} \\
+Corollary~\ref{cor:prime-gaps} (prime gaps $h\neq 2$) & \leanmod{TwinFreeLFunctions/Main.lean}{Main.lean} & \leandecl{TwinFreeLFunctions/Main.lean}{286}{511}{prime\_gap\_preservation\_full} \\
+\midrule
+Lemma~\ref{lem:twin-edges} ($p\equiv 5\bmod 6$) & \leanmod{TwinFreeLFunctions/TwinEdges.lean}{TwinEdges.lean} & \leandecl{TwinFreeLFunctions/TwinEdges.lean}{43}{50}{IsLargeTwinStart.mod\_six}, \leandecl{TwinFreeLFunctions/TwinEdges.lean}{59}{64}{.ne\_add\_two} \\
+Eq.~\eqref{eq:weight-def} \& Prop.~\ref{prop:prefix-pairing}(a)--(b) & \leanmod{TwinFreeLFunctions/TwinEdges.lean}{TwinEdges.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/TwinEdges.lean}{91}{96}{twinFreeWeight}, \leandecl{TwinFreeLFunctions/TwinEdges.lean}{160}{180}{twinFreeWeight\_no\_twins}\\\leandecl{TwinFreeLFunctions/TwinEdges.lean}{183}{190}{twinFreeWeight\_isolated}\\\leandecl{TwinFreeLFunctions/TwinEdges.lean}{193}{198}{twinFreeWeight\_large\_twin\_sum}\end{tabular} \\
+Prop.~\ref{prop:prefix-pairing}(c) ($3\nmid p+2$) & \leanmod{TwinFreeLFunctions/TwinEdges.lean}{TwinEdges.lean} & \leandecl{TwinFreeLFunctions/TwinEdges.lean}{203}{214}{twinFreeWeight\_eq\_one\_of\_not\_prime\_not\_dvd\_three} \\
+Prop.~\ref{prop:prefix-pairing}(d) (pairing) & \leanmod{TwinFreeLFunctions/TwinEdges.lean}{TwinEdges.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/TwinEdges.lean}{247}{353}{sum\_twinFreeWeight\_sub\_one\_eq}\\\leandecl{TwinFreeLFunctions/TwinEdges.lean}{357}{364}{card\_cut\_large\_twin\_starts\_le\_one}\end{tabular} \\
+Theorem~\ref{thm:prefix-balancing} (balancing) & \leanmod{TwinFreeLFunctions/PrefixBalancing.lean}{PrefixBalancing.lean} & \leandecl{TwinFreeLFunctions/PrefixBalancing.lean}{256}{323}{online\_prefix\_balancing} \\
+Prop.~\ref{prop:linear-tests} \& Cor.~\ref{cor:linear-rpow} & \leanmod{TwinFreeLFunctions/LinearTests.lean}{LinearTests.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/LinearTests.lean}{685}{856}{linear\_test\_prefix\_bound}\\\leandecl{TwinFreeLFunctions/LinearTests.lean}{862}{882}{linear\_test\_rpow\_bound}\end{tabular} \\
+\midrule
+Lemma~\ref{lem:cpow-diff} (Abel sum) & \leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/DirichletL.lean}{104}{159}{norm\_nat\_cpow\_neg\_sub\_succ\_le}\\\leandecl{TwinFreeLFunctions/DirichletL.lean}{162}{190}{finite\_abel\_summation}\end{tabular} \\
+Prop.~\ref{prop:F-holomorphic} ($F_{w,\chi,k}$) & \leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/DirichletL.lean}{376}{396}{differentiableOn\_dirichletPowerSeries}\\\leandecl{TwinFreeLFunctions/DirichletL.lean}{435}{520}{dirichletPowerSeries\_eq\_prime\_tsum}\end{tabular} \\
+Theorem~\ref{thm:H-holomorphic} ($H_\chi$ holom.) & \leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean} & \leandecl{TwinFreeLFunctions/DirichletL.lean}{523}{678}{differentiableOn\_logRatioSeries} \\
+Theorem~\ref{thm:euler-product}(a) (Euler prod.) & \leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/DirichletL.lean}{802}{842}{hasProd\_modifiedLFunction}\\\leandecl{TwinFreeLFunctions/DirichletL.lean}{845}{855}{hasProd\_modifiedRiemannZeta}\end{tabular} \\
+Theorem~\ref{thm:euler-product}(b) (zeros/orders) & \leanmod{TwinFreeLFunctions/DirichletL.lean}{DirichletL.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/DirichletL.lean}{858}{862}{modifiedLFunction\_eq\_zero\_iff}\\\leandecl{TwinFreeLFunctions/DirichletL.lean}{865}{880}{meromorphicOrderAt\_modifiedLFunction}\end{tabular} \\
+\midrule
+Theorem~\ref{thm:mcdiarmid} (McDiarmid) & \leanmod{TwinFreeLFunctions/McDiarmid.lean}{McDiarmid.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/McDiarmid.lean}{293}{343}{mcdiarmid\_fin}\\\leandecl{TwinFreeLFunctions/McDiarmid.lean}{374}{414}{rademacherMeasure\_preimage\_fin}\end{tabular} \\
+Eq.~\eqref{eq:prod-distinct-coords} (product exp.) & \leanmod{TwinFreeLFunctions/McDiarmid.lean}{McDiarmid.lean} & \leandecl{TwinFreeLFunctions/McDiarmid.lean}{435}{546}{avgFin\_prod\_distinct\_coords} \\
+Lemma~\ref{lem:affine-zeros} (affine zeros) & \leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{115}{177}{card\_boxTupleSet\_eval\_eq\_zero\_le}\\\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{209}{278}{card\_badTuples\_le}\end{tabular} \\
+Prop.~\ref{prop:expectation} (good tuples) & \leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{372}{533}{avgFin\_goodTuple\_prod\_eq}\\\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{845}{991}{expectation\_discrepancy\_le}\end{tabular} \\
+Prop.~\ref{prop:union-bound} ($4/X^2$ decay) & \leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1014}{1191}{rademacherMeasure\_constellationBadEvent\_le}\\\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1408}{1622}{exists\_tail\_threshold}\end{tabular} \\
+Theorem~\ref{thm:universal-coins} (coins $\eta_*$) & \leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean} & \leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1714}{1990}{exists\_universal\_coins\_for\_constellations} \\
+Eq.~\eqref{eq:exp-sqrt-vs-log} (log-power) & \leanmod{TwinFreeLFunctions/AffineConstellations.lean}{AffineConstellations.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1196}{1230}{exp\_neg\_quarter\_sqrt\_le\_div\_rpow}\\\leandecl{TwinFreeLFunctions/AffineConstellations.lean}{1994}{2010}{constellation\_error\_of\_exp\_sqrt\_log}\end{tabular} \\
+\midrule
+Prop.~\ref{prop:logRatio-nontrivial} ($5^\sigma H_\chi\to-\chi(5)$) & \leanmod{TwinFreeLFunctions/Boundaries.lean}{Boundaries.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/Boundaries.lean}{97}{341}{tendsto\_five\_cpow\_mul\_logRatioSeries}\\\leandecl{TwinFreeLFunctions/Boundaries.lean}{375}{425}{twinFreeModel\_logRatio\_nontrivial}\\\leandecl{TwinFreeLFunctions/Boundaries.lean}{429}{437}{twinFreeModel\_modifiedRiemannZeta\_ne}\end{tabular} \\
+Prop.~\ref{prop:fermat-gcd}(a)--(b) ($G_\pm$ laws) & \leanmod{TwinFreeLFunctions/Boundaries.lean}{Boundaries.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TwinFreeLFunctions/Boundaries.lean}{471}{477}{fermatGcdPlus\_eq\_self\_of\_prime}\\\leandecl{TwinFreeLFunctions/Boundaries.lean}{481}{506}{fermatGcdMinus\_eq\_one\_of\_prime\_gt\_five}\\\leandecl{TwinFreeLFunctions/Boundaries.lean}{510}{520}{odd\_prime\_dvd\_two\_pow\_succ\_sub\_one\_iff}\\\leandecl{TwinFreeLFunctions/Boundaries.lean}{524}{534}{odd\_prime\_dvd\_two\_pow\_pred\_sub\_one\_iff}\end{tabular} \\
+Prop.~\ref{prop:fermat-gcd}(c) (decoupling) & \leanmod{TwinFreeLFunctions/Boundaries.lean}{Boundaries.lean} & \leandecl{TwinFreeLFunctions/Boundaries.lean}{541}{553}{twinFreeModel\_decouples\_fermatGcd} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 %% ============================================================================
 \begin{thebibliography}{9}
